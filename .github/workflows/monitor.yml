@@ -34,8 +34,8 @@ jobs:
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
           set -u
+          # Dominio único de la plataforma.
           SITE="https://redciber.certacademico.app"
-          OLD="https://cert-academico-by-redciber-org.vercel.app"
           : > failures.txt
           {
             echo "## Monitor de CERT Académico"
@@ -68,7 +68,7 @@ jobs:
           check "Página de inicio"            "$SITE/"                                              "CERT Académico"
           check "Aula (aplicación)"           "$SITE/app/"                                          'id="root"'
           check "Materiales del curso"        "$SITE/materiales/ia-farmacias/diapositivas/01.jpg"   ""
-          check "Enlaces de badges ya publicados (dominio anterior)" "$OLD/app/"                    'id="root"'
+          check "Verificación pública de badges" "$SITE/app/?verificar=MONITOR"                     'id="root"'
 
           # Supabase: la misma consulta pública que usa la verificación de badges (con un código inexistente).
           if [ -n "${SUPABASE_URL:-}" ] && [ -n "${SUPABASE_ANON_KEY:-}" ]; then
