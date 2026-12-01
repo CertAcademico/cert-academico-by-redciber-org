@@ -1,17 +1,18 @@
 import fs from 'fs';
 import path from 'path';
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 
 // En producción la app vive en /app/ y la landing en la raíz del sitio.
-const copyLanding = () => ({
+// Reemplaza %VITE_SUPABASE_URL% y %VITE_SUPABASE_ANON_KEY% (valores públicos) para las estadísticas en vivo.
+const copyLanding = (env: Record<string, string>) => ({
   name: 'copy-landing',
   apply: 'build' as const,
   closeBundle() {
-    fs.copyFileSync(
-      path.resolve(__dirname, 'landing/index.html'),
-      path.resolve(__dirname, 'dist/index.html'),
-    );
+    const html = fs.readFileSync(path.resolve(__dirname, 'landing/index.html'), 'utf8')
+      .replace('%VITE_SUPABASE_URL%', env.VITE_SUPABASE_URL ?? '%VITE_SUPABASE_URL%')
+      .replace('%VITE_SUPABASE_ANON_KEY%', env.VITE_SUPABASE_ANON_KEY ?? '%VITE_SUPABASE_ANON_KEY%');
+    fs.writeFileSync(path.resolve(__dirname, 'dist/index.html'), html);
   },
 });
 
@@ -37,7 +38,8 @@ const copyMateriales = () => ({
   },
 });
 
-export default defineConfig(({ command }) => {
+export default defineConfig(({ command, mode }) => {
+    const env = { ...loadEnv(mode, process.cwd(), 'VITE_'), ...Object.fromEntries(Object.entries(process.env).filter(([k]) => k.startsWith('VITE_'))) } as Record<string, string>;
     return {
       base: command === 'build' ? '/app/' : '/',
       build: {
@@ -49,7 +51,7 @@ export default defineConfig(({ command }) => {
         // Permite servir a través de túneles (Cloudflare / ngrok) sin que Vite bloquee el Host
         allowedHosts: ['.trycloudflare.com', '.ngrok-free.app', '.ngrok.app'],
       },
-      plugins: [react(), copyLanding(), copyMateriales()],
+      plugins: [react(), copyLanding(env), copyMateriales()],
       resolve: {
         alias: {
           '@': path.resolve(__dirname, '.'),

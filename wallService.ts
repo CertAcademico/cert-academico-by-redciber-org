@@ -15,6 +15,7 @@ export interface WallPost {
   body: string;
   createdAt: string;
   updatedAt: string | null;
+  featured: boolean;
 }
 
 interface Row {
@@ -24,6 +25,7 @@ interface Row {
   body: string;
   created_at: string;
   updated_at: string | null;
+  featured?: boolean;
 }
 
 const toPost = (r: Row): WallPost => ({
@@ -33,12 +35,13 @@ const toPost = (r: Row): WallPost => ({
   body: r.body,
   createdAt: r.created_at,
   updatedAt: r.updated_at,
+  featured: !!r.featured,
 });
 
 export async function listPosts(pathId: string): Promise<WallPost[]> {
   const { data, error } = await supabase
     .from('course_wall_posts')
-    .select('id, user_id, author_name, body, created_at, updated_at')
+    .select('id, user_id, author_name, body, created_at, updated_at, featured')
     .eq('path_id', pathId)
     .order('created_at', { ascending: false });
   if (error || !data) return [];
@@ -49,7 +52,7 @@ export async function createPost(pathId: string, body: string): Promise<WallPost
   const { data, error } = await supabase
     .from('course_wall_posts')
     .insert({ path_id: pathId, body: body.trim() })
-    .select('id, user_id, author_name, body, created_at, updated_at')
+    .select('id, user_id, author_name, body, created_at, updated_at, featured')
     .single();
   if (error || !data) throw new Error('No se pudo publicar. Intente de nuevo.');
   return toPost(data as Row);
@@ -60,7 +63,7 @@ export async function updatePost(id: string, body: string): Promise<WallPost> {
     .from('course_wall_posts')
     .update({ body: body.trim() })
     .eq('id', id)
-    .select('id, user_id, author_name, body, created_at, updated_at')
+    .select('id, user_id, author_name, body, created_at, updated_at, featured')
     .single();
   if (error || !data) throw new Error('No se pudo guardar el cambio.');
   return toPost(data as Row);
@@ -69,4 +72,10 @@ export async function updatePost(id: string, body: string): Promise<WallPost> {
 export async function deletePost(id: string): Promise<void> {
   const { error } = await supabase.from('course_wall_posts').delete().eq('id', id);
   if (error) throw new Error('No se pudo eliminar la publicación.');
+}
+
+/** Solo administrador (lo valida el servidor): marca o desmarca un comentario como destacado (+30 puntos). */
+export async function setFeatured(id: string, featured: boolean): Promise<void> {
+  const { error } = await supabase.rpc('wall_set_featured', { p_id: id, p_featured: featured });
+  if (error) throw new Error('No se pudo cambiar el destacado.');
 }

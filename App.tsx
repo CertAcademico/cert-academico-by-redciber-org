@@ -58,6 +58,7 @@ import { FREE_ROUTE, PARTNER_LOGOS, isCampaignOpen, CAMPAIGN_OPEN_COURSES } from
 import { EXPERTISE_TRACKS, LEVEL_PATHS } from './expertise';
 import ExpertiseMapView from './components/ExpertiseMapView';
 import CampaignRankCard from './components/CampaignRankCard';
+import ScoreboardCard from './components/ScoreboardCard';
 import BlackFridayCard from './components/BlackFridayCard';
 import { getMyCertificates, issueCertificate, ROUTE_CERTIFICATE_ID, ROUTE_CERTIFICATE_TITLE } from './certificateService';
 import type { Certificate } from './certificateService';
@@ -900,6 +901,7 @@ const LearningPathSelector: React.FC<LearningPathSelectorProps> = ({
         )}
 
         {isCampaignOpen() ? <BlackFridayCard userId={userId} hasBadge={certificates.length > 0} /> : showCampaign && <CampaignRankCard />}
+        {isCampaignOpen() && <ScoreboardCard />}
 
         {onOpenMap && (
           <button
@@ -1332,9 +1334,10 @@ const App: React.FC = () => {
       unlockAll={isAdmin || isFreeStudent}
       isAdmin={isAdmin}
       isStaff={isAdmin || currentUser.role === 'teacher' || currentUser.role === 'tutor'}
-      // Muro, grupos y archivos: solo la cohorte del curso (la campaña abre el estudio, no los grupos).
+      // Grupos y archivos: solo la cohorte del curso (la campaña abre el estudio, no los grupos).
       canSubmit={!isFreeStudent && selectedPathId! in cohortPaths}
-      inCohort={isAdmin || selectedPathId! in cohortPaths}
+      // Excepción: durante la campaña, el muro de los cursos de aliados se abre a quien los estudia (Reto del Muro).
+      inCohort={isAdmin || selectedPathId! in cohortPaths || (isCampaignOpen() && CAMPAIGN_OPEN_COURSES.includes(selectedPathId!))}
     />
   );
 };

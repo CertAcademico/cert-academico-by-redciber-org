@@ -134,6 +134,13 @@
     .bf-item span { color: #94a3b8; font-size: 14px; }
     .bf-reto { margin-top: 8px; background: rgba(245,158,11,.08); border: 1px dashed rgba(245,158,11,.5); border-radius: 14px; padding: 16px 18px; color: #fde68a; }
     .bf-fine { font-size: 12px; color: #64748b; margin-top: 14px; }
+    .bf-live { margin-top: 14px; background: rgba(14,165,233,.07); border: 1px solid rgba(14,165,233,.35); border-radius: 14px; padding: 16px 18px; }
+    .bf-live-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; text-align: center; }
+    .bf-live-num { font-size: 26px; font-weight: 900; color: #fff; font-variant-numeric: tabular-nums; }
+    .bf-live-label { font-size: 12px; color: #94a3b8; }
+    .bf-goal { margin-top: 12px; font-size: 12px; color: #94a3b8; }
+    .bf-goal-bar { height: 10px; border-radius: 999px; background: #1e293b; overflow: hidden; margin-top: 6px; }
+    .bf-goal-fill { height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, #0ea5e9, #f59e0b); transition: width .8s ease; }
     .hero-stats {
       display: flex;
       justify-content: center;
@@ -331,6 +338,20 @@
         </div>
         <div class="bf-reto">
           <strong>🚀 Reto Pionero:</strong> el primero en publicar su badge en LinkedIn con <strong>#CERTAcadémico</strong> (y reportarlo en la plataforma) gana el badge especial <strong>Pionero 2026</strong>. Solo hay uno, como el último televisor de la promo.
+        </div>
+        <div class="bf-reto" style="margin-top:12px">
+          <strong>🏆 Reto del Muro:</strong> cada módulo, badge y comentario útil en el muro de tus cursos suma puntos. El <strong>Top 10</strong> al 31 de enero recibe el badge <strong>Top 10 Campaña</strong> y una mención aquí.
+        </div>
+        <div class="bf-live" id="bf-live" hidden aria-live="polite">
+          <div class="bf-live-grid">
+            <div><div class="bf-live-num" data-k="learners">—</div><div class="bf-live-label">personas aprendiendo</div></div>
+            <div><div class="bf-live-num" data-k="modules_done">—</div><div class="bf-live-label">módulos completados</div></div>
+            <div><div class="bf-live-num" data-k="badges">—</div><div class="bf-live-label">badges en la campaña</div></div>
+            <div><div class="bf-live-num" data-k="comments">—</div><div class="bf-live-label">comentarios en los muros</div></div>
+          </div>
+          <div class="bf-goal"><span id="bf-goal-text">Meta de la comunidad</span>
+            <div class="bf-goal-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Avance hacia la meta de badges"><div class="bf-goal-fill" id="bf-goal-fill"></div></div>
+          </div>
         </div>
         <p class="bf-fine">Registro gratuito abierto hasta el 31 de enero. Lo que ganes durante la campaña es tuyo: el avance y los badges se conservan.</p>
       </div>
@@ -586,5 +607,30 @@
     <div class="footer-sub">by RedCiber.org &nbsp;·&nbsp; Aprendizaje y apoyo docente en Ciberseguridad</div>
   </footer>
 
+  <script>
+    // Estadísticas agregadas de la campaña (sin datos personales). La URL y la clave pública
+    // las pone el build (vite.config.ts) desde las variables VITE_SUPABASE_*.
+    (function () {
+      var url = '%VITE_SUPABASE_URL%', key = '%VITE_SUPABASE_ANON_KEY%';
+      if (url.charAt(0) === '%' || key.charAt(0) === '%') return;
+      fetch(url + '/rest/v1/rpc/challenge_stats', {
+        method: 'POST',
+        headers: { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+        body: '{}'
+      }).then(function (r) { return r.ok ? r.json() : null; }).then(function (rows) {
+        var s = rows && rows[0];
+        if (!s) return;
+        var box = document.getElementById('bf-live');
+        box.querySelectorAll('[data-k]').forEach(function (el) {
+          el.textContent = Number(s[el.getAttribute('data-k')] || 0).toLocaleString('es-CO');
+        });
+        var goal = Number(s.badge_goal) || 500, pct = Math.min(100, Math.round(Number(s.badges) / goal * 100));
+        document.getElementById('bf-goal-text').textContent = 'Meta de la comunidad: ' + goal + ' badges antes del 31 de enero · ' + pct + ' %';
+        box.querySelector('[role=progressbar]').setAttribute('aria-valuenow', String(pct));
+        box.hidden = false;
+        requestAnimationFrame(function () { document.getElementById('bf-goal-fill').style.width = pct + '%'; });
+      }).catch(function () {});
+    })();
+  </script>
 </body>
 </html>

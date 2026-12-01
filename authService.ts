@@ -108,7 +108,11 @@ export async function loginUser(email: string, password: string, captchaToken?: 
     if (msg.includes('captcha')) {
       throw new Error('No pudimos verificar que eres una persona. Completa la verificación e intenta de nuevo.');
     }
-    throw new Error('No existe una cuenta con ese correo o la contraseña es incorrecta.');
+    if (error.code === 'invalid_credentials') {
+      throw new Error('No existe una cuenta con ese correo o la contraseña es incorrecta.');
+    }
+    // Otro motivo (límite de intentos, error del servidor…): mostrar el código para poder diagnosticarlo.
+    throw new Error(`No se pudo iniciar sesión (código: ${error.code ?? error.status ?? 'desconocido'}). Intenta de nuevo en unos minutos.`);
   }
   if (!data.user) throw new Error('No se pudo iniciar sesión. Intenta de nuevo.');
   const profile = await fetchProfile(data.user.id);
