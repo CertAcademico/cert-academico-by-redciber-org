@@ -53,6 +53,7 @@ jobs:
               if [ "$code" = "200" ] && { [ -z "$expect" ] || grep -q "$expect" /tmp/body; }; then ok=1; break; fi
               sleep 10
             done
+            echo "$name → HTTP $code ($url)"
             if [ "$ok" = 1 ]; then
               echo "| $name | ✅ | HTTP $code |" >> "$GITHUB_STEP_SUMMARY"
             else
