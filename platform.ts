@@ -16,16 +16,16 @@ export const FREE_ROUTE = [
 ];
 
 /**
- * Campaña «Black Friday… pero gratis» (25 nov 2026 – 31 ene 2027). Mientras dure:
- * registro gratuito abierto y todos los cursos abiertos, incluidos los niveles Intermedio y Avanzado
- * del mapa (cada nivel exige el anterior). Debe coincidir con campaign_open() en
- * supabase/migrations/2026-11-25_campana_black_friday.sql.
+ * Campaña «Black Friday… pero gratis» (hasta el 31 ene 2027). Mientras dure, el registro gratuito
+ * está abierto y cualquier usuario registrado puede estudiar, además de los cursos de su rol, los dos
+ * cursos de aliados (CAMPAIGN_OPEN_COURSES). Debe coincidir con campaign_open() y can_access_course()
+ * en supabase/migrations/2026-11-25_campana_black_friday.sql y 2026-12-01_campana_solo_droguerias_inif.sql.
  */
 export const CAMPAIGN_UNTIL = '2027-01-31T23:59:59-05:00';
 export const isCampaignOpen = (now = Date.now()) => now <= Date.parse(CAMPAIGN_UNTIL);
 
-/** Cursos de eventos que la campaña no abre: siguen solo para su público. */
-export const CAMPAIGN_EXCLUDED = ['auditoria_ciberriesgo', 'prueba_digital', 'antisuplantacion_seguros', 'ia_farmacias'];
+/** Cursos de aliados que la campaña abre a todos los registrados: Droguerías (Coopidrogas/SENA) e INIF. */
+export const CAMPAIGN_OPEN_COURSES = ['ia_farmacias', 'antisuplantacion_seguros'];
 
 /** Reto Pionero: badge especial para quien publique primero su badge (lo otorga el administrador). */
 export const PIONEER_BADGE_ID = 'pionero_2026';

@@ -54,7 +54,7 @@ import { getMyPublications } from './publicationService';
 import type { MyPublication } from './publicationService';
 import SlideDeckView from './components/SlideDeckView';
 import ChangePasswordModal from './components/ChangePasswordModal';
-import { FREE_ROUTE, PARTNER_LOGOS, isCampaignOpen, CAMPAIGN_EXCLUDED } from './platform';
+import { FREE_ROUTE, PARTNER_LOGOS, isCampaignOpen, CAMPAIGN_OPEN_COURSES } from './platform';
 import { EXPERTISE_TRACKS, LEVEL_PATHS } from './expertise';
 import ExpertiseMapView from './components/ExpertiseMapView';
 import CampaignRankCard from './components/CampaignRankCard';
@@ -899,7 +899,7 @@ const LearningPathSelector: React.FC<LearningPathSelectorProps> = ({
           <p className="mb-6 text-sm text-emerald-200 bg-emerald-500/10 border border-emerald-500/30 rounded-xl px-4 py-3">{banner}</p>
         )}
 
-        {isCampaignOpen() ? <BlackFridayCard userId={userId} hasBadge={certificates.length > 0} onOpenMap={onOpenMap} /> : showCampaign && <CampaignRankCard />}
+        {isCampaignOpen() ? <BlackFridayCard userId={userId} hasBadge={certificates.length > 0} /> : showCampaign && <CampaignRankCard />}
 
         {onOpenMap && (
           <button
@@ -1198,15 +1198,12 @@ const App: React.FC = () => {
           (isAdmin || isGranted(id) || (hasExclusivePaths ? EXCLUSIVE_PATHS[id] === currentUser.role : !(id in EXCLUSIVE_PATHS))),
         ),
       );
-  // Campaña Black Friday: además, todos los cursos abiertos (sin orden obligatorio), hasta el 31 de enero.
+  // Campaña Black Friday (hasta el 31 de enero): además, los dos cursos de aliados (Droguerías e INIF).
   const campaign = isCampaignOpen(now);
   const visiblePaths: LearningPaths = campaign
     ? {
         ...cohortPaths,
-        ...Object.fromEntries(
-          (Object.entries(learningPaths) as [string, LearningPathType][]).filter(([id]) =>
-            !(id in LEVEL_PATHS) && !CAMPAIGN_EXCLUDED.includes(id)),
-        ),
+        ...Object.fromEntries(CAMPAIGN_OPEN_COURSES.filter(id => id in learningPaths).map(id => [id, learningPaths[id]])),
       }
     : cohortPaths;
   const isCampaignExtra = (id: string) => campaign && !(id in cohortPaths);
@@ -1222,11 +1219,11 @@ const App: React.FC = () => {
       .filter(([id, lv]) => id in learningPaths && lv.track.levels[0] in visiblePaths)
       .map(([id]) => [id, learningPaths[id]]),
   );
-  // Cada nivel se abre al terminar el anterior. Fuera de la campaña, el registro gratuito solo incluye los Básicos.
+  // Cada nivel se abre al terminar el anterior. El registro gratuito solo incluye los Básicos.
   // Además, el badge del nivel anterior debe estar publicado (salvo quien ya había empezado este nivel).
   const publishedSet = new Set((Object.values(publications) as MyPublication[]).filter(p => !p.revoked).map(p => p.pathId));
   const isLevelUnlocked = (id: string) => isAdmin || (
-    (campaign || !isFreeStudent) && isPathComplete(LEVEL_PATHS[id].prerequisite) &&
+    !isFreeStudent && isPathComplete(LEVEL_PATHS[id].prerequisite) &&
     (publishedSet.has(LEVEL_PATHS[id].prerequisite) || !!routeProgress[id])
   );
   // El mapa se ofrece solo si el usuario tiene al menos una ruta con niveles ya publicados.
@@ -1247,14 +1244,15 @@ const App: React.FC = () => {
   const lockedPaths: Record<string, string> = {};
   for (const id of Object.keys(visiblePaths)) {
     // Los cursos que abre la campaña no tienen calendario de cohorte.
-    const label = isGranted(id) || (campaign && !(id in EXCLUSIVE_PATHS)) || isCampaignExtra(id)
+    const label = isGranted(id) || isCampaignExtra(id) || (campaign && CAMPAIGN_OPEN_COURSES.includes(id))
       ? null
       : getCourseLockLabel(currentUser.role, id, now, currentUser.email);
     if (label) lockedPaths[id] = label;
   }
-  // Ruta secuencial (fuera de la campaña): cada curso se desbloquea al terminar el anterior.
-  if (isFreeStudent && !campaign) {
-    const routeIds = Object.keys(visiblePaths);
+  // Ruta secuencial del registro gratuito: cada curso se desbloquea al terminar el anterior
+  // (los cursos de aliados que abre la campaña quedan libres).
+  if (isFreeStudent) {
+    const routeIds = Object.keys(cohortPaths);
     routeIds.forEach((id, i) => {
       if (i === 0) return;
       const prevId = routeIds[i - 1];
@@ -1278,7 +1276,7 @@ const App: React.FC = () => {
         baseLocks={lockedPaths}
         progress={routeProgress}
         isAdmin={isAdmin}
-        levelLockReason={isFreeStudent && !campaign ? 'No incluido en el registro gratuito' : undefined}
+        levelLockReason={isFreeStudent ? 'No incluido en el registro gratuito' : undefined}
         published={publishedSet}
         onPublish={(pathId, nextId) => setPublishTarget({ pathId, nextId })}
         onSelect={setSelectedPathId}
@@ -1318,7 +1316,7 @@ const App: React.FC = () => {
         onOpenMap={hasMap ? () => setShowMap(true) : undefined}
         showCampaign={isFreeStudent}
         showStars={!isFreeStudent}
-        mapNote={campaign ? 'Hasta el 31 de enero todas las rutas están abiertas: termine el Básico de una ruta y se le abre el Intermedio; termine el Intermedio y va por el Avanzado. Los niveles piden entregables: es donde se nota la diferencia.' : isFreeStudent ? 'Tus 7 cursos gratuitos son el Nivel Básico de cada ruta. Mira el camino completo: los niveles Intermedio y Avanzado no están incluidos en el registro gratuito.' : undefined}
+        mapNote={isFreeStudent ? 'Tus 7 cursos gratuitos son el Nivel Básico de cada ruta. Mira el camino completo: los niveles Intermedio y Avanzado no están incluidos en el registro gratuito.' : undefined}
         banner={isFreeStudent ? '🎁 Registro gratuito (22 de octubre – 3 de noviembre): completa los 7 cursos iniciales en orden, desde Fundamentos de Ciberseguridad hasta CERTs y CSIRTs. Cada curso terminado te da un badge verificable, y al completar los 7 obtienes tu certificado final. Los 50 mejores puntajes al 3 de noviembre acceden gratis al curso de creación de agentes defensivos y ofensivos en ciberseguridad.' : showCtiNotice ? CTI_ACCESS_NOTICE : undefined}
       />
     );

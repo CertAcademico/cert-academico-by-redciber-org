@@ -6,7 +6,7 @@ import type { ChallengeEntry } from '../campaignService';
 // Campaña «Black Friday… pero gratis» y Reto Pionero. Se muestra en el panel mientras dure.
 const daysLeft = (now = Date.now()) => Math.max(0, Math.ceil((Date.parse(CAMPAIGN_UNTIL) - now) / 86400000));
 
-const BlackFridayCard: React.FC<{ userId: string; hasBadge: boolean; onOpenMap?: () => void }> = ({ userId, hasBadge, onOpenMap }) => {
+const BlackFridayCard: React.FC<{ userId: string; hasBadge: boolean }> = ({ userId, hasBadge }) => {
   const [entry, setEntry] = useState<ChallengeEntry | null>(null);
   const [url, setUrl] = useState('');
   const [busy, setBusy] = useState(false);
@@ -38,26 +38,22 @@ const BlackFridayCard: React.FC<{ userId: string; hasBadge: boolean; onOpenMap?:
             Descuento del <span className="text-amber-300">100 %</span>. Sí, leíste bien: todo sigue gratis.
           </h2>
           <p className="mt-2 text-slate-300 max-w-2xl">
-            Mientras otros rebajan televisores, nosotros abrimos las rutas completas hasta el <strong className="text-white">31 de enero</strong>.
+            Mientras otros rebajan televisores, nosotros abrimos para todos, hasta el <strong className="text-white">31 de enero</strong>, dos cursos de nuestros aliados.
             Sin cupones, sin letra pequeña y sin carrito abandonado (bueno, ese último depende de ti 😉).
           </p>
           <ul className="mt-4 grid sm:grid-cols-2 gap-2 text-sm">
             {[
-              ['🔓', 'Todas las rutas abiertas, sin orden obligatorio'],
-              ['🧠', 'Nuevo: IA para ciberseguridad, Intermedio y Avanzado'],
-              ['🕵️', 'Nuevo: CTI Intermedio y Avanzado'],
-              ['🛡️', 'CERTs y CSIRTs más retador, con entregables'],
+              ['💊', 'IA y Ciberseguridad para Droguerías, con SENA y Coopidrogas'],
+              ['🛡️', 'Antisuplantación de Identidad, con INIF'],
+              ['🎓', 'Tus cursos de siempre siguen disponibles'],
+              ['🏅', 'Badges verificables y el Reto Pionero'],
             ].map(([e, t]) => (
               <li key={t} className="flex items-start gap-2 bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-slate-200">
                 <span aria-hidden="true">{e}</span>{t}
               </li>
             ))}
           </ul>
-          {onOpenMap && (
-            <button type="button" onClick={onOpenMap} className="mt-4 inline-flex items-center gap-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-black px-4 py-2.5">
-              🛒 Llenar mi carrito de rutas →
-            </button>
-          )}
+          <p className="mt-4 text-sm text-amber-200">🛒 Los encuentras abajo, en tus cursos: ya están en tu carrito.</p>
         </div>
         <div className="md:w-44 text-center rounded-2xl border border-amber-400/40 bg-black/50 px-4 py-4">
           <p className="text-5xl font-black text-amber-300 tabular-nums">{left}</p>
