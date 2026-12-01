@@ -98,7 +98,7 @@ Para que un tercero pueda confirmar la constancia:
 
 - Asigne a cada constancia un **código único** (por ejemplo, `RC-2026-0001`) y regístrelo con el nombre, el curso y la fecha.
 - Indique en el documento dónde verificarlo (por ejemplo, un correo institucional de RedCiber.org).
-- Para cursos de la plataforma **CERT Académico**, el certificado de finalización ya incluye un código verificable en línea en `cert-academico-by-redciber-org.vercel.app/app/?verificar=CÓDIGO`.
+- Para cursos de la plataforma **CERT Académico**, el certificado de finalización ya incluye un código verificable en línea en `redciber.certacademico.app/app/?verificar=CÓDIGO`.
 
 ---
 
