@@ -70,7 +70,7 @@ export const appUrl = (query = '') => `${window.location.origin}${import.meta.en
  * los enlaces «Seguir» solo se muestran si hay URL.
  */
 export const SOCIAL = {
-  linkedin: { handle: '@RedCiber', url: '' },
+  linkedin: { handle: '@RedCiber', url: 'https://www.linkedin.com/company/redciber/' },
   x: { handle: '@RedCiberSeg', url: 'https://x.com/RedCiberSeg' },
   facebook: { handle: 'Red de Investigación Cibercrimen - Ciberseguridad y Cibercriminología', url: '' },
 };
