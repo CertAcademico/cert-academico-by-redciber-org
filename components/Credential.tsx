@@ -5,6 +5,7 @@ import { EXPERTISE_TRACKS, LEVEL_PATHS } from '../expertise';
 import { ROUTE_CERTIFICATE_ID } from '../certificateService';
 import type { Certificate } from '../certificateService';
 import { MILESTONES } from '../milestones';
+import ShareBadgePanel from './ShareBadgePanel';
 
 // Color principal del badge por curso (el resto usa el azul de la marca).
 const BADGE_COLORS: Record<string, [string, string]> = {
@@ -411,6 +412,8 @@ export const CredentialModal: React.FC<{ cert: Certificate; title: string; onClo
             <p className="text-slate-500 text-xs">Para el PDF, elija "Guardar como PDF" en la ventana de impresión.</p>
           </div>
         </div>
+
+        {!preview && <ShareBadgePanel pathId={cert.pathId} title={title} link={url} />}
 
         <CertificateSheet cert={cert} title={title} />
       </div>

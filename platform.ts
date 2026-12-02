@@ -18,13 +18,13 @@ export const FREE_ROUTE = [
 /**
  * Campaña «Black Friday… pero gratis» (hasta el 31 ene 2027). Mientras dure, el registro gratuito
  * está abierto y cualquier usuario registrado puede estudiar, además de los cursos de su rol, los dos
- * cursos de aliados (CAMPAIGN_OPEN_COURSES). Debe coincidir con campaign_open() y can_access_course()
- * en supabase/migrations/2026-11-25_campana_black_friday.sql y 2026-12-01_campana_solo_droguerias_inif.sql.
+ * cursos especiales (CAMPAIGN_OPEN_COURSES). Debe coincidir con campaign_open() y can_access_course()
+ * en supabase/migrations/2026-11-25_campana_black_friday.sql y 2026-12-01_campana_dos_cursos.sql.
  */
 export const CAMPAIGN_UNTIL = '2027-01-31T23:59:59-05:00';
 export const isCampaignOpen = (now = Date.now()) => now <= Date.parse(CAMPAIGN_UNTIL);
 
-/** Cursos de aliados que la campaña abre a todos los registrados: Droguerías (Coopidrogas/SENA) e INIF. */
+/** Cursos especiales que la campaña abre a todos los registrados: Droguerías y Antisuplantación (seguros). */
 export const CAMPAIGN_OPEN_COURSES = ['ia_farmacias', 'antisuplantacion_seguros'];
 
 /** Reto Pionero: badge especial para quien publique primero su badge (lo otorga el administrador). */
@@ -37,7 +37,7 @@ export const REGISTRATION_DEADLINE = CAMPAIGN_UNTIL;
 export const isRegistrationOpen = (now = Date.now()) => now <= Date.parse(REGISTRATION_DEADLINE);
 
 /**
- * Registro con código de un evento (conferencia de antisuplantación con INIF y taller de IA para droguistas).
+ * Registro con código de un evento (conferencia de antisuplantación y taller de IA para droguistas).
  * Cada código y su fecha límite se validan en handle_new_user()
  * (supabase/migrations/2026-11-23_curso_ia_farmacias.sql); acá solo la fecha más lejana, para mostrar el campo.
  */
@@ -46,7 +46,6 @@ export const isEventRegistrationOpen = (now = Date.now()) => now <= Date.parse(E
 
 /** Logos de aliados por curso (co-marca en la tarjeta, el encabezado y el certificado). */
 export const PARTNER_LOGOS: Record<string, { src: string; alt: string; label: string }> = {
-  antisuplantacion_seguros: { src: '/materiales/marca/logo-inif.png', alt: 'INIF', label: 'En alianza con' },
 };
 
 /** Versión de la política que acepta quien se registra (se guarda con su consentimiento). */
@@ -65,3 +64,13 @@ export const DATA_CONTROLLER = {
 };
 
 export const appUrl = (query = '') => `${window.location.origin}${import.meta.env.BASE_URL}${query}`;
+
+/**
+ * Redes de RedCiber para compartir badges y logros (Reto del Muro). Las menciones van en el texto sugerido;
+ * los enlaces «Seguir» solo se muestran si hay URL.
+ */
+export const SOCIAL = {
+  linkedin: { handle: '@RedCiber', url: '' },
+  x: { handle: '@RedCiberSeg', url: 'https://x.com/RedCiberSeg' },
+  facebook: { handle: 'Red de Investigación Cibercrimen - Ciberseguridad y Cibercriminología', url: '' },
+};

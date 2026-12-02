@@ -47,3 +47,52 @@ export async function getAchievementWall(limit = 24): Promise<WallEntry[]> {
     authorName: r.author_name, pathId: r.path_id, message: r.message, certCode: r.cert_code, createdAt: r.created_at,
   }));
 }
+
+// Publicaciones en redes (migración 2026-12-04): 50 puntos por cada red distinta por badge.
+export type ShareNetwork = 'linkedin' | 'x' | 'facebook';
+
+export async function getMyShares(pathId: string): Promise<Partial<Record<ShareNetwork, string>>> {
+  const userId = (await supabase.auth.getUser()).data.user?.id;
+  if (!userId) return {};
+  const { data, error } = await supabase
+    .from('social_shares')
+    .select('network, created_at, revoked_at')
+    .eq('user_id', userId)
+    .eq('path_id', pathId);
+  if (error || !data) return {};
+  return Object.fromEntries(
+    (data as { network: ShareNetwork; created_at: string; revoked_at: string | null }[])
+      .filter(r => !r.revoked_at).map(r => [r.network, r.created_at]),
+  );
+}
+
+export async function reportShare(pathId: string, network: ShareNetwork, url: string): Promise<void> {
+  const { error } = await supabase.rpc('report_share', { p_path: pathId, p_network: network, p_url: url.trim() });
+  if (error) {
+    const m = error.message || '';
+    if (m.includes('BADGE_NOT_EARNED')) throw new Error('Primero pide este badge en «Mis logros».');
+    if (m.includes('INVALID_URL')) {
+      throw new Error(network === 'x'
+        ? 'Pega el enlace de tu post en X (https://x.com/tu_usuario/status/…).'
+        : network === 'facebook' ? 'Pega el enlace de tu publicación de Facebook (https://www.facebook.com/…).'
+          : 'Pega el enlace de tu publicación de LinkedIn (https://www.linkedin.com/…).');
+    }
+    if (m.includes('function') || m.includes('relation')) throw new Error('Esta opción aún no está habilitada en el servidor.');
+    throw new Error('No se pudo guardar. Intenta de nuevo.');
+  }
+}
+
+export async function getMyModuleRating(userId: string, pathId: string, moduleIndex: number): Promise<{ rating: number; comment: string } | null> {
+  const { data, error } = await supabase
+    .from('module_feedback')
+    .select('rating, comment')
+    .eq('user_id', userId).eq('path_id', pathId).eq('module_index', moduleIndex)
+    .maybeSingle();
+  if (error || !data) return null;
+  return { rating: (data as { rating: number }).rating, comment: (data as { comment: string | null }).comment ?? '' };
+}
+
+export async function rateModule(pathId: string, moduleIndex: number, rating: number, comment: string): Promise<void> {
+  const { error } = await supabase.rpc('rate_module', { p_path: pathId, p_module: moduleIndex, p_rating: rating, p_comment: comment.trim() || null });
+  if (error) throw new Error('No se pudo guardar tu valoración.');
+}

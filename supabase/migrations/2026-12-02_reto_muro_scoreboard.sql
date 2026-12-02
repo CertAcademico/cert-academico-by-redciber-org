@@ -1,7 +1,7 @@
 -- ═════════════════════════════════════════════════════════════
 -- Migración 2026-12-02 — Reto del Muro: puntos, scoreboard y estadísticas de la campaña
 -- (1 dic 2026 – 31 ene 2027, hora de Colombia).
---   1) El muro de los cursos de la campaña (Droguerías e INIF) se abre a quien pueda estudiarlos
+--   1) El muro de los cursos de la campaña (Droguerías y Antisuplantación) se abre a quien pueda estudiarlos
 --      (can_access_course). Los demás muros siguen solo para su cohorte.
 --   2) Comentarios destacados (⭐): solo el administrador los marca.
 --   3) Puntos: módulo 10 · badge 100 · badge publicado 50 · comentario de 80+ caracteres 15

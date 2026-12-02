@@ -265,13 +265,13 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLogin }) => {
               >
                 {registrationOpen && (
                   <p className="text-xs text-amber-200 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-2 -mt-1">
-                    🖤 <strong>Black Friday… pero gratis:</strong> hasta el 31 de enero, regístrate y estudia sin costo «IA y Ciberseguridad para Droguerías» (con SENA y Coopidrogas) y «Antisuplantación de Identidad» (con INIF), además de la ruta gratuita de cursos. Sin tarjeta ni letra pequeña. Gana badges verificables y participa en el Reto Pionero.
+                    🖤 <strong>Black Friday… pero gratis:</strong> hasta el 31 de enero, regístrate y estudia sin costo «IA y Ciberseguridad para Droguerías» y «Antisuplantación de Identidad en el Sector Asegurador», además de la ruta gratuita de cursos. Sin tarjeta ni letra pequeña. Gana badges verificables y participa en el Reto Pionero.
                   </p>
                 )}
                 {eventOpen ? (
                   <>
                     <p className="text-xs text-sky-200 bg-sky-500/10 border border-sky-500/30 rounded-lg px-3 py-2 -mt-1">
-                      🎟️ ¿Vienes a un taller o conferencia (IA y Ciberseguridad para Droguerías, o Antisuplantación de Identidad con INIF)? Escribe el código que te da el facilitador.{registrationOpen ? ' Si no tienes código, déjalo en blanco: igual quedas con la campaña.' : ' Si tu correo ya fue autorizado, deja el código en blanco.'}
+                      🎟️ ¿Vienes a un taller o conferencia (IA y Ciberseguridad para Droguerías, o Antisuplantación de Identidad)? Escribe el código que te da el facilitador.{registrationOpen ? ' Si no tienes código, déjalo en blanco: igual quedas con la campaña.' : ' Si tu correo ya fue autorizado, deja el código en blanco.'}
                     </p>
                     <div>
                       <label className="text-[11px] font-bold text-slate-400 uppercase tracking-widest block mb-1.5">

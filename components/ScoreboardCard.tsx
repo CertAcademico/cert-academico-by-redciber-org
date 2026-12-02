@@ -35,6 +35,8 @@ const ScoreboardCard: React.FC = () => {
     { on: me.totalComments >= 10, icon: '💬', label: 'Conversador (10 comentarios)' },
     { on: me.featured >= 1, icon: '⭐', label: 'Aporte destacado' },
     { on: me.publications >= 1, icon: '📣', label: 'Badge publicado' },
+    { on: me.publications >= 3, icon: '🌐', label: 'Embajador (3 redes)' },
+    { on: me.ratings >= 5, icon: '🧭', label: 'Crítico constructivo (5 valoraciones)' },
   ] : [];
 
   const goalPct = stats ? Math.min(100, Math.round((stats.badges / stats.badgeGoal) * 100)) : 0;
@@ -55,18 +57,19 @@ const ScoreboardCard: React.FC = () => {
       </div>
 
       {showRules && (
-        <ul className="mt-4 grid sm:grid-cols-2 lg:grid-cols-5 gap-2 text-sm">
+        <ul className="mt-4 grid sm:grid-cols-2 lg:grid-cols-3 gap-2 text-sm">
           {[
             ['📘', `${CHALLENGE_POINTS.module} por módulo terminado`],
             ['🏅', `${CHALLENGE_POINTS.badge} por badge ganado`],
-            ['📣', `${CHALLENGE_POINTS.publication} por publicar tu badge`],
+            ['📣', `${CHALLENGE_POINTS.publication} por cada red donde compartas tu badge (LinkedIn @RedCiber, X @RedCiberSeg, Facebook)`],
             ['💬', `${CHALLENGE_POINTS.comment} por comentario de ${CHALLENGE_MIN_CHARS}+ caracteres (máx. ${CHALLENGE_DAILY_COMMENTS} al día)`],
             ['⭐', `+${CHALLENGE_POINTS.featured} si el docente lo destaca`],
+            ['★', `${CHALLENGE_POINTS.rating} por valorar cada módulo que termines`],
           ].map(([i, t]) => (
             <li key={t} className="flex gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-slate-200"><span aria-hidden="true">{i}</span>{t}</li>
           ))}
-          <li className="sm:col-span-2 lg:col-span-5 text-xs text-slate-400">
-            Cuentan los badges, publicaciones y comentarios desde el 1 de diciembre, y los módulos de los cursos de la campaña. Comenta para aportar: preguntas, casos que hayas visto, dudas o respuestas a otros. Los mensajes vacíos o repetidos se eliminan.
+          <li className="sm:col-span-2 lg:col-span-3 text-xs text-slate-400">
+            Para compartir, abre tu badge en «Mis logros» y usa «Compártelo y etiquétanos». Cuentan los badges, publicaciones, valoraciones y comentarios desde el 1 de diciembre, y los módulos de los cursos de la campaña. Comenta para aportar: preguntas, casos que hayas visto, dudas o respuestas a otros. Los mensajes vacíos o repetidos se eliminan.
           </li>
         </ul>
       )}

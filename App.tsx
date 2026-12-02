@@ -59,6 +59,7 @@ import { EXPERTISE_TRACKS, LEVEL_PATHS } from './expertise';
 import ExpertiseMapView from './components/ExpertiseMapView';
 import CampaignRankCard from './components/CampaignRankCard';
 import ScoreboardCard from './components/ScoreboardCard';
+import ModuleFeedback from './components/ModuleFeedback';
 import BlackFridayCard from './components/BlackFridayCard';
 import { getMyCertificates, issueCertificate, ROUTE_CERTIFICATE_ID, ROUTE_CERTIFICATE_TITLE } from './certificateService';
 import type { Certificate } from './certificateService';
@@ -192,7 +193,7 @@ interface LearningPathViewProps {
   inCohort?: boolean;
 }
 
-// Cursos de sesiones libres (CERTs y CSIRTs, CTI · UEAN, conferencia con INIF): se puede entrar a cualquier sesión en cualquier orden.
+// Cursos de sesiones libres (CERTs y CSIRTs, CTI · UEAN, conferencia de antisuplantación): se puede entrar a cualquier sesión en cualquier orden.
 const OPEN_ORDER_PATHS = ['cert_csirt', 'cti_basico', 'antisuplantacion_seguros', 'ia_farmacias'];
 
 const LearningPathView: React.FC<LearningPathViewProps> = ({ path, pathId, onExit, userId, unlockAll, isAdmin, isStaff, canSubmit, inCohort = true }) => {
@@ -487,7 +488,10 @@ const LearningPathView: React.FC<LearningPathViewProps> = ({ path, pathId, onExi
               </motion.div>
             </AnimatePresence>
 
-            <div className="flex justify-end items-center p-4">
+            <div className="flex flex-wrap justify-end items-center gap-3 p-4">
+              {isCurrentCompleted && !isStaff && (
+                <ModuleFeedback userId={userId} pathId={pathId} moduleIndex={currentModuleIndex} />
+              )}
               {isLastModule ? (
                 <button
                   onClick={handleReset}
@@ -669,7 +673,7 @@ const EXCLUSIVE_PATHS: Record<string, UserRole> = {
   auditoria_ciberriesgo: 'auditor', // Comités de riesgo de cooperativas financieras de Antioquia
   cti_basico: 'cti_student', // Grupo de estudiantes EAN del curso de CTI
   prueba_digital: 'law_student', // Abogados, Universidad Libre (jornada del 7 de noviembre)
-  antisuplantacion_seguros: 'insurance_student', // Gremio asegurador, conferencia con INIF
+  antisuplantacion_seguros: 'insurance_student', // Gremio asegurador, conferencia de antisuplantación
   ia_farmacias: 'pharmacy_student', // Droguistas y farmacéuticos: taller de IA y ciberseguridad (3 h)
 };
 
@@ -692,7 +696,7 @@ const COURSE_WINDOWS_BY_ROLE: Partial<Record<UserRole, Record<string, { opensAt:
   law_student: {
     prueba_digital: { opensAt: '2026-11-06T00:00:00-05:00', closesAt: '2026-11-30T23:59:59-05:00' },
   },
-  // Gremio asegurador: conferencia-taller de antisuplantación con INIF.
+  // Gremio asegurador: conferencia-taller de antisuplantación.
   insurance_student: {
     antisuplantacion_seguros: { opensAt: '2026-11-19T00:00:00-05:00', closesAt: '2026-12-31T23:59:59-05:00' },
   },
@@ -1200,7 +1204,7 @@ const App: React.FC = () => {
           (isAdmin || isGranted(id) || (hasExclusivePaths ? EXCLUSIVE_PATHS[id] === currentUser.role : !(id in EXCLUSIVE_PATHS))),
         ),
       );
-  // Campaña Black Friday (hasta el 31 de enero): además, los dos cursos de aliados (Droguerías e INIF).
+  // Campaña Black Friday (hasta el 31 de enero): además, los dos cursos especiales (Droguerías y Antisuplantación).
   const campaign = isCampaignOpen(now);
   const visiblePaths: LearningPaths = campaign
     ? {

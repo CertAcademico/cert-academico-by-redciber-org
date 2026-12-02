@@ -1,5 +1,5 @@
 -- ═════════════════════════════════════════════════════════════
--- Migración 2026-11-19 — Curso «Antisuplantación de Identidad en el Sector Asegurador» (con INIF)
+-- Migración 2026-11-19 — Curso «Antisuplantación de Identidad en el Sector Asegurador»
 -- · Rol insurance_student: solo ve el curso antisuplantacion_seguros.
 -- · Registro con el código del evento hasta el 15 de diciembre de 2026, 23:59 (hora de Colombia),
 --   o con un correo autorizado en allowed_emails. El código no se guarda: solo su huella SHA-256.

@@ -9,6 +9,7 @@ import { ROUTE_CERTIFICATE_ID, ROUTE_CERTIFICATE_TITLE } from '../certificateSer
 import type { Certificate } from '../certificateService';
 import { FREE_ROUTE } from '../platform';
 import { getCampaignRanking, CAMPAIGN_TOP } from '../rankingService';
+import CampaignStatsPanel from './CampaignStatsPanel';
 import type { RankingRow } from '../rankingService';
 
 interface TeacherDashboardProps {
@@ -44,7 +45,7 @@ const ROLE_OPTIONS: { value: UserRole; label: string }[] = [
   { value: 'auditor', label: 'Auditor (cooperativas)' },
   { value: 'cti_student', label: 'Estudiante CTI' },
   { value: 'law_student', label: 'Abogado · Prueba Digital' },
-  { value: 'insurance_student', label: 'Asegurador · Antisuplantación (INIF)' },
+  { value: 'insurance_student', label: 'Asegurador · Antisuplantación' },
   { value: 'pharmacy_student', label: 'Droguistas · IA y Ciberseguridad' },
   { value: 'free_student', label: 'Registro gratuito (ruta completa)' },
 ];
@@ -242,7 +243,7 @@ const ROLE_LABELS: Record<string, string> = {
   student: 'EAN · Hacking Ético',
   cti_student: 'CTI',
   law_student: 'Prueba Digital',
-  insurance_student: 'Antisuplantación · INIF',
+  insurance_student: 'Antisuplantación · Seguros',
   pharmacy_student: 'Droguistas · IA',
   cert_student: 'CERTs/CSIRTs',
   auditor: 'Auditor',
@@ -532,6 +533,7 @@ const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ paths, onExit, isAd
 
         {isAdmin && <AdminPanel onUserCreated={loadStudents} />}
         {isAdmin && <BulkCreatePanel onUsersCreated={loadStudents} />}
+        {isAdmin && <CampaignStatsPanel paths={paths} />}
         {isAdmin && <RecentSignupsPanel />}
         {isAdmin && <CampaignRankingPanel />}
         {isAdmin && <BadgePreviewPanel paths={paths} viewerName={viewerName} />}

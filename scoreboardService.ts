@@ -3,7 +3,7 @@ import { supabase } from './supabaseClient';
 // Reto del Muro (1 dic 2026 – 31 ene 2027). Los puntos los calcula el servidor:
 // supabase/migrations/2026-12-02_reto_muro_scoreboard.sql (challenge_points).
 
-export const CHALLENGE_POINTS = { module: 10, badge: 100, publication: 50, comment: 15, featured: 30 };
+export const CHALLENGE_POINTS = { module: 10, badge: 100, publication: 50, comment: 15, featured: 30, rating: 5 };
 export const CHALLENGE_MIN_CHARS = 80;
 export const CHALLENGE_DAILY_COMMENTS = 3;
 
@@ -19,6 +19,7 @@ export interface MyPoints {
   pointsToNext: number | null;
   hidden: boolean;
   totalComments: number;
+  ratings: number;
 }
 
 export interface ScoreRow {
@@ -56,6 +57,7 @@ export async function getMyPoints(): Promise<MyPoints | null> {
     pointsToNext: r.points_to_next === null ? null : num(r.points_to_next),
     hidden: !!r.hidden,
     totalComments: num(r.total_comments),
+    ratings: num(r.ratings),
   };
 }
 
@@ -88,4 +90,22 @@ export async function getChallengeStats(): Promise<ChallengeStats | null> {
 export async function setScoreboardHidden(hidden: boolean): Promise<void> {
   const { error } = await supabase.rpc('set_scoreboard_hidden', { p_hidden: hidden });
   if (error) throw new Error('No se pudo guardar tu preferencia.');
+}
+
+export interface AdminStats {
+  signups_by_week: { week: string; n: number }[];
+  by_role: { role: string; n: number }[];
+  courses: { path: string; started: number; avg_modules: number; total_modules: number | null; badges: number; avg_score?: number | null; avg_rating?: number | null; ratings?: number }[];
+  funnel: Record<string, { module: number; n: number; rating?: number | null; ratings?: number }[]>;
+  shares?: { network: string; n: number }[];
+  feedback?: { path: string; module: number; rating: number; comment: string; name: string; at: string }[];
+  walls: { path: string; posts: number; authors: number; last7: number; featured: number }[];
+  participants: number;
+}
+
+/** Solo administrador (lo valida el servidor). */
+export async function getAdminStats(): Promise<AdminStats | null> {
+  const { data, error } = await supabase.rpc('challenge_admin_stats');
+  if (error || !data) return null;
+  return data as AdminStats;
 }

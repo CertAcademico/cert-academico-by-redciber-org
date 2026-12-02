@@ -38,13 +38,13 @@ const BlackFridayCard: React.FC<{ userId: string; hasBadge: boolean }> = ({ user
             Descuento del <span className="text-amber-300">100 %</span>. Sí, leíste bien: todo sigue gratis.
           </h2>
           <p className="mt-2 text-slate-300 max-w-2xl">
-            Mientras otros rebajan televisores, nosotros abrimos para todos, hasta el <strong className="text-white">31 de enero</strong>, dos cursos de nuestros aliados.
+            Mientras otros rebajan televisores, nosotros abrimos para todos, hasta el <strong className="text-white">31 de enero</strong>, dos cursos especiales.
             Sin cupones, sin letra pequeña y sin carrito abandonado (bueno, ese último depende de ti 😉).
           </p>
           <ul className="mt-4 grid sm:grid-cols-2 gap-2 text-sm">
             {[
-              ['💊', 'IA y Ciberseguridad para Droguerías, con SENA y Coopidrogas'],
-              ['🛡️', 'Antisuplantación de Identidad, con INIF'],
+              ['💊', 'IA y Ciberseguridad para Droguerías'],
+              ['🛡️', 'Antisuplantación de Identidad en el Sector Asegurador'],
               ['🎓', 'Tus cursos de siempre siguen disponibles'],
               ['🏅', 'Badges verificables y el Reto Pionero'],
             ].map(([e, t]) => (

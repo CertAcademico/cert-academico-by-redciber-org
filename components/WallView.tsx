@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { listPosts, createPost, updatePost, deletePost, setFeatured, WALL_MAX_CHARS } from '../wallService';
+import { listPosts, createPost, updatePost, deletePost, setFeatured, setPinned, WALL_MAX_CHARS } from '../wallService';
 import { isCampaignOpen } from '../platform';
 import { CHALLENGE_MIN_CHARS, CHALLENGE_POINTS, CHALLENGE_DAILY_COMMENTS } from '../scoreboardService';
 import type { WallPost } from '../wallService';
@@ -72,6 +72,16 @@ const WallView: React.FC<{ pathId: string; courseTitle: string; userId: string; 
     }
   };
 
+  const togglePinned = async (p: WallPost) => {
+    try {
+      await setPinned(p.id, !p.pinned);
+      setPosts(prev => (prev ?? []).map(x => ({ ...x, pinned: x.id === p.id ? !p.pinned : p.pinned ? false : x.pinned })));
+    } catch (err) {
+      alert((err as Error).message);
+    }
+  };
+
+  const pinnedPost = posts?.find(p => p.pinned) ?? null;
   const challenge = isCampaignOpen();
   const draftLen = draft.trim().length;
 
@@ -102,6 +112,15 @@ const WallView: React.FC<{ pathId: string; courseTitle: string; userId: string; 
           <p className="mb-4 rounded-xl border border-amber-400/40 bg-amber-400/10 px-4 py-3 text-sm text-amber-100">
             🏆 <strong>Reto del Muro:</strong> cada comentario de {CHALLENGE_MIN_CHARS} caracteres o más suma {CHALLENGE_POINTS.comment} puntos (máx. {CHALLENGE_DAILY_COMMENTS} al día), y +{CHALLENGE_POINTS.featured} si el docente lo destaca ⭐. Cuenta un caso que hayas visto, haz una pregunta o responde a un compañero.
           </p>
+        )}
+
+        {pinnedPost && (
+          <div className="mb-4 rounded-2xl border-2 border-sky-400/60 bg-sky-500/10 p-4">
+            <p className="text-[11px] font-black uppercase tracking-widest text-sky-300">📌 Pregunta de la semana</p>
+            <p className="mt-2 text-base text-white whitespace-pre-line break-words">{pinnedPost.body}</p>
+            <p className="mt-2 text-xs text-slate-400">— {pinnedPost.authorName}. Responde abajo: tu comentario suma puntos en el Reto del Muro.</p>
+            {isAdmin && <button onClick={() => togglePinned(pinnedPost)} className="mt-2 text-xs text-sky-300 hover:text-sky-200">Desfijar</button>}
+          </div>
         )}
 
         {/* Publicar */}
@@ -153,7 +172,7 @@ const WallView: React.FC<{ pathId: string; courseTitle: string; userId: string; 
           <p className="text-slate-400 text-sm bg-slate-800/50 rounded-xl p-6 text-center">Todavía nadie se ha presentado. ¡Sé el primero! 👋</p>
         ) : (
           <ul className="grid gap-3 md:grid-cols-2">
-            {posts.map(p => {
+            {posts.filter(p => !p.pinned).map(p => {
               const own = p.userId === userId;
               return (
                 <li key={p.id} className={`rounded-2xl p-4 border ${p.featured ? 'bg-amber-400/10 border-amber-400/50' : own ? 'bg-sky-500/10 border-sky-500/30' : 'bg-slate-800/60 border-slate-700'}`}>
@@ -178,6 +197,7 @@ const WallView: React.FC<{ pathId: string; courseTitle: string; userId: string; 
                   )}
                   {(own || isAdmin) && editingId !== p.id && (
                     <div className="flex gap-3 mt-3 text-xs">
+                      {isAdmin && <button onClick={() => togglePinned(p)} className="text-sky-300/90 hover:text-sky-200">📌 Fijar como pregunta</button>}
                       {isAdmin && <button onClick={() => toggleFeatured(p)} className="text-amber-300/90 hover:text-amber-200">{p.featured ? 'Quitar destacado' : '⭐ Destacar'}</button>}
                       {own && <button onClick={() => { setEditingId(p.id); setEditText(p.body); }} className="text-slate-400 hover:text-white">Editar</button>}
                       <button onClick={() => remove(p)} className="text-rose-300/80 hover:text-rose-300">{own ? 'Eliminar' : 'Eliminar (moderación)'}</button>

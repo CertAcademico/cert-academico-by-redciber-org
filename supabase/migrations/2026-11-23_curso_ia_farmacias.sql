@@ -119,7 +119,7 @@ select 'pharmacy_student' as rol, 'ia_farmacias' as curso,
 /* Migración 2026-11-23 — Taller «IA y Ciberseguridad para Droguerías» (3 horas, presencial).
    · Rol pharmacy_student: solo ve el curso ia_farmacias (5 módulos; el certificado se emite al aprobar la evaluación del módulo 5).
    · Registro con el código del taller hasta el 31 de enero de 2027, 23:59 (hora de Colombia), o con un correo en allowed_emails.
-     El código no se guarda: solo su huella SHA-256. Se mantienen los códigos anteriores (Prueba Digital, INIF).
+     El código no se guarda: solo su huella SHA-256. Se mantienen los códigos anteriores (Prueba Digital, antisuplantación).
    · can_access_course conserva los permisos individuales (course_grants) y agrega el rol nuevo.
    Correr completa en Supabase → SQL Editor (proyecto quzuorohzfxmgnvrqppb). Es idempotente.
    Debe mostrar: pharmacy_student · ia_farmacias · 5 */

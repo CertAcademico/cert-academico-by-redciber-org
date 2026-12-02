@@ -1,6 +1,6 @@
 import type { LearningPath } from '../types';
 
-// Conferencia-taller para el gremio asegurador, en alianza con INIF: antisuplantación de identidad.
+// Conferencia-taller para el gremio asegurador, : antisuplantación de identidad.
 // Cada módulo acompaña un momento de la charla: el participante responde en su celular mientras
 // el conferencista avanza. Las cifras citan su fuente; las de prensa se presentan como tales.
 // El número de módulos debe coincidir con course_module_counts() en
@@ -17,7 +17,7 @@ const PRESENTATION = {
 
 export const ANTISUPLANTACION_SEGUROS: LearningPath = {
   title: 'Antisuplantación de Identidad en el Sector Asegurador',
-  description: 'Conferencia-taller con INIF para el gremio asegurador: cifras de fraude en Colombia, tipologías de suplantación, detección de deepfakes, protección de los datos de póliza y validación de la integridad de documentos digitales. Participe desde su celular en cada momento de la charla y obtenga su certificado.',
+  description: 'Conferencia-taller para el gremio asegurador: cifras de fraude en Colombia, tipologías de suplantación, detección de deepfakes, protección de los datos de póliza y validación de la integridad de documentos digitales. Participe desde su celular en cada momento de la charla y obtenga su certificado.',
   lastUpdated: 'Noviembre 2026',
   modules: [
     // ───────────────────────────── MÓDULO 1 ─────────────────────────────
@@ -28,7 +28,7 @@ export const ANTISUPLANTACION_SEGUROS: LearningPath = {
         { type: 'text', icon: 'ShieldCheckIcon', text: 'Bienvenido. Esta conferencia es participativa: cada módulo acompaña un momento de la charla. Cuando el conferencista lo indique, responda desde su celular. Al final, con la evaluación aprobada, recibe su certificado.' },
         PRESENTATION,
         { type: 'text', icon: 'AlarmIcon', text: 'Fasecolda reportó que en 2025 la industria aseguradora identificó 49.645 casos de fraude, por más de $256.000 millones, con datos de compañías que suman el 78 % de las primas del mercado. En 2024 había reportado 30.739 casos por más de $272.000 millones. Las ramas más expuestas: SOAT, automóviles y riesgos laborales.' },
-        { type: 'text', icon: 'UserSearchIcon', text: 'INIF atendió 32.136 solicitudes de investigación en 2025. El 19,1 % (6.137 casos) tenía fraude o indicios de fraude, y el ahorro estimado para sus clientes en autos y SOAT superó los $10.056 millones. Uno de cada cinco casos investigados tenía algo que ocultar.' },
+        { type: 'text', icon: 'UserSearchIcon', text: 'En 2025, una entidad de investigación antifraude del sector asegurador atendió 32.136 solicitudes. El 19,1 % (6.137 casos) tenía fraude o indicios de fraude, y el ahorro estimado para sus clientes en autos y SOAT superó los $10.056 millones. Uno de cada cinco casos investigados tenía algo que ocultar.' },
         { type: 'text', icon: 'SpyIcon', text: 'La suplantación no es solo del sector asegurador. La Superintendencia de Industria y Comercio suma 40.316 denuncias por suplantación de identidad desde 2020. Asobancaria reportó más de 765.000 reclamaciones por fraude en la banca durante 2025, por más de $967.000 millones. El mismo delincuente que abre un crédito con una cédula ajena reclama un siniestro con ella.' },
         { type: 'text', icon: 'ShieldCheckIcon', text: 'Las autoridades: el Centro Cibernético Policial registró 64.628 denuncias por delitos informáticos en 2025, frente a 69.867 en 2024 (boletín con corte al 28 de noviembre de 2025, sujeto a consolidación con la Fiscalía). Cerca del 88 % se concentra en tres conductas: hurto por medios informáticos, acceso abusivo a un sistema informático y violación de datos personales. Entre 2023 y 2024, las denuncias por suplantación de sitios web pasaron de 4.716 a 6.209, y las de hurto por medios informáticos, de 31.095 a 37.409.' },
         { type: 'text', icon: 'DocumentTextIcon', text: 'En la Fiscalía, la Dirección Especializada contra los Delitos Informáticos lleva estos casos. Ya en 2023 reportaba cerca de 79.000 noticias criminales activas por delitos informáticos, y en 2026 desarticuló con la Policía una red que habría defraudado a empresas de telecomunicaciones por más de $6.500 millones. Denunciar no es un trámite: es lo que permite conectar los casos y capturar a las redes.' },
@@ -61,7 +61,7 @@ export const ANTISUPLANTACION_SEGUROS: LearningPath = {
               feedback: 'Fueron 49.645 casos por más de $256.000 millones, con datos de compañías que suman el 78 % de las primas: la cifra real del mercado es mayor.',
             },
             {
-              question: 'De las solicitudes que investigó INIF en 2025, ¿qué proporción tenía fraude o indicios de fraude?',
+              question: 'De las solicitudes de investigación antifraude del sector asegurador en 2025, ¿qué proporción tenía fraude o indicios de fraude?',
               options: [
                 { id: 'as1q2a', text: 'Una de cada cien.', isCorrect: false, score: 0 },
                 { id: 'as1q2b', text: 'Una de cada cinco (19,1 %).', isCorrect: true, score: 10 },
@@ -402,7 +402,7 @@ Emisor: Taller Autos del Norte · Valor total: $4.850.000 · Estado: válida`,
             { title: 'Elijan rol y caso', minutes: '1 min', detail: 'Un vocero, un relator y el resto aporta. El conferencista asigna el caso de cada mesa.' },
             { title: 'Verificar', minutes: '3 min', detail: '¿Con qué canal registrado, prueba de vida o fuente oficial confirman que es quien dice ser?' },
             { title: 'Contener y preservar', minutes: '3 min', detail: '¿Qué pago o cambio se retiene? ¿Qué evidencia se guarda (registros, grabaciones, archivos originales con su huella)?' },
-            { title: 'Reportar y avisar', minutes: '3 min', detail: '¿A quién se escala (antifraude, INIF, autoridades) y cómo se informa al cliente, dentro de los plazos de la Ley 2573?' },
+            { title: 'Reportar y avisar', minutes: '3 min', detail: '¿A quién se escala (área antifraude, entidad de investigación del sector, autoridades) y cómo se informa al cliente, dentro de los plazos de la Ley 2573?' },
             { title: 'Plenaria', minutes: '5 min', detail: 'Cada vocero presenta su protocolo en 1 minuto. Publiquen la idea más útil en el 💬 Muro del curso.' },
           ],
           groupsTitle: 'Los casos de las mesas',

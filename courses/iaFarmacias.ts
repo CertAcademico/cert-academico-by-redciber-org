@@ -7,17 +7,6 @@ import type { LearningPath } from '../types';
 // El número de módulos debe coincidir con course_module_counts() en
 // supabase/migrations/2026-11-23_curso_ia_farmacias.sql.
 
-// Presentación del taller (plantilla FCE), incrustada como imágenes: cada módulo abre en su sección.
-const deck = (start: number, title = '📊 Presentación del taller') => ({
-  type: 'slides' as const,
-  title,
-  description: 'Siga aquí las diapositivas del taller. Use las flechas, deslice en el celular o ábrala en pantalla completa.',
-  base: '/materiales/ia-farmacias/diapositivas',
-  count: 38,
-  start,
-  download: { label: 'Descargar PDF', href: '/materiales/ia-farmacias/presentacion-ia-ciberseguridad-droguerias.pdf' },
-});
-
 export const IA_FARMACIAS: LearningPath = {
   title: 'IA y Ciberseguridad para Droguerías',
   description: 'Taller práctico de 3 horas para droguistas, farmacéuticos y personal de establecimientos farmacéuticos: qué es la inteligencia artificial, cómo escribir buenas instrucciones (prompts) desde cero, usos reales en el mostrador y la trastienda, y cómo proteger la droguería y los datos de los clientes. Practique con ejercicios guiados y obtenga su certificado.',
@@ -29,7 +18,6 @@ export const IA_FARMACIAS: LearningPath = {
       title: '1. La droguería en la era de la IA (30 min)',
       content: [
         { type: 'text', icon: 'HappyUsersIcon', text: 'Bienvenido. Este taller es para hacer, no solo para escuchar: en cada módulo va a practicar desde su celular. No necesita saber de tecnología. Al final, con la evaluación aprobada, recibe su certificado.' },
-        deck(1),
         {
           type: 'teacher_guide',
           title: 'Módulo 1 · Bienvenida y la droguería en la era de la IA',
@@ -100,7 +88,6 @@ export const IA_FARMACIAS: LearningPath = {
       title: '2. El ABC del prompt: hablarle bien a la IA (40 min)',
       content: [
         { type: 'text', icon: 'PointerIcon', text: 'Un prompt es la instrucción que le da a la IA. Si le habla como a un desconocido, le responde como un desconocido. Si le explica quién debe ser, qué necesita, para quién y cómo lo quiere, le responde como un buen asistente. La fórmula de hoy tiene 4 partes y una regla de oro.' },
-        deck(11),
         {
           type: 'teacher_guide',
           title: 'Módulo 2 · El ABC del prompt (el más importante)',
@@ -225,7 +212,6 @@ export const IA_FARMACIAS: LearningPath = {
       title: '3. La IA en el mostrador y en la trastienda (35 min)',
       content: [
         { type: 'text', icon: 'HappyUsersIcon', text: 'Ahora, a lo práctico: cinco frentes donde la IA ahorra tiempo en una droguería. En el mostrador, atención al cliente y redes sociales. En la trastienda, inventario, indicadores y capacitación del equipo.' },
-        deck(18),
         {
           type: 'teacher_guide',
           title: 'Módulo 3 · La IA en el mostrador y la trastienda',
@@ -360,7 +346,6 @@ export const IA_FARMACIAS: LearningPath = {
       title: '4. Ciberseguridad: proteger la droguería (35 min)',
       content: [
         { type: 'text', icon: 'LockIcon', text: 'Una droguería maneja información valiosa: ventas, cuentas bancarias, proveedores, la facturación electrónica y datos de clientes, incluidos datos de salud. Para un delincuente, eso vale dinero. Un ataque puede dejarla sin sistema de facturación varios días, vaciar una cuenta con un pago falso o exponer a sus clientes. Y la mayoría de ataques no entran por la tecnología: entran por una persona apurada.' },
-        deck(24),
         {
           type: 'teacher_guide',
           title: 'Módulo 4 · Ciberseguridad: proteger la droguería',
@@ -497,7 +482,6 @@ export const IA_FARMACIAS: LearningPath = {
       title: '5. IA segura, ética y evaluación final (25 min)',
       content: [
         { type: 'text', icon: 'ShieldCheckIcon', text: 'Usar IA también tiene riesgos: lo que usted escribe en una herramienta pública puede quedar guardado y usarse para entrenarla; la IA puede inventar datos con total seguridad; y los delincuentes también la usan para clonar voces, escribir correos sin errores y crear perfiles falsos. La regla: la IA ayuda, usted decide y verifica.' },
-        deck(31),
         {
           type: 'teacher_guide',
           title: 'Módulo 5 · IA segura, ética y evaluación final',
