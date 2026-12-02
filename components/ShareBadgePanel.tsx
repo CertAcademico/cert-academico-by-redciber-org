@@ -85,12 +85,12 @@ const ShareBadgePanel: React.FC<{ pathId: string; title: string; link: string }>
               2. Publicar en {net.name} ↗
             </a>
             {SOCIAL[active].url && (
-              <a href={SOCIAL[active].url} target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 rounded-lg border border-slate-600 text-slate-200 text-xs font-bold hover:border-slate-400">Seguir a {SOCIAL[active].handle} ↗</a>
+              <a href={SOCIAL[active].url} target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 rounded-lg border border-slate-600 text-slate-200 text-xs font-bold hover:border-slate-400">{active === 'facebook' ? 'Buscar la página en Facebook' : `Seguir a ${SOCIAL[active].handle}`} ↗</a>
             )}
           </div>
           {active !== 'x' && (
             <p className="mt-2 text-xs text-slate-400">
-              Para que la mención funcione, escribe «@» y elige {active === 'linkedin' ? SOCIAL.linkedin.handle.slice(1) : 'la página'} de la lista que aparece{active === 'facebook' ? ', o publícalo en el grupo' : ''}.
+              {active === 'facebook' && <>Búscanos en Facebook como «{SOCIAL.facebook.handle}». </>}Para que la mención funcione, escribe «@» y elige {active === 'linkedin' ? SOCIAL.linkedin.handle.slice(1) : 'la página'} de la lista que aparece{active === 'facebook' ? ', o publícalo en el grupo' : ''}.
             </p>
           )}
         </div>

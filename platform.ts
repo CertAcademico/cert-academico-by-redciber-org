@@ -72,5 +72,6 @@ export const appUrl = (query = '') => `${window.location.origin}${import.meta.en
 export const SOCIAL = {
   linkedin: { handle: '@RedCiber', url: 'https://www.linkedin.com/company/redciber/' },
   x: { handle: '@RedCiberSeg', url: 'https://x.com/RedCiberSeg' },
-  facebook: { handle: 'Red de Investigación Cibercrimen - Ciberseguridad y Cibercriminología', url: '' },
+  // Facebook: sin enlace directo; se busca por el nombre.
+  facebook: { handle: 'Red de Investigación Cibercrimen - Ciberseguridad y Cibercriminología', url: 'https://www.facebook.com/search/top/?q=Red%20de%20Investigaci%C3%B3n%20Cibercrimen%20-%20Ciberseguridad%20y%20Cibercriminolog%C3%ADa' },
 };
