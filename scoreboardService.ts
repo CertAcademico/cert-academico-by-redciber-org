@@ -109,3 +109,41 @@ export async function getAdminStats(): Promise<AdminStats | null> {
   if (error || !data) return null;
   return data as AdminStats;
 }
+
+// ── Recordatorios por correo (panel del administrador) ──
+export type NudgeSegment = 'reclamar' | 'casi' | 'publicar' | 'enfriado' | 'sin_empezar';
+export interface NudgeStats {
+  enabled: boolean;
+  daily_max: number;
+  unsubscribed: number;
+  last_sent: string | null;
+  sent_today: number;
+  segments: Partial<Record<NudgeSegment, number>>;
+  results: Partial<Record<NudgeSegment, { sent: number; errors: number; returned: number; badges: number }>>;
+}
+
+export async function getNudgeStats(): Promise<NudgeStats | null> {
+  const { data, error } = await supabase.rpc('nudge_admin_stats');
+  if (error || !data) return null;
+  return data as NudgeStats;
+}
+
+export async function setNudgeSettings(enabled: boolean | null, dailyMax: number | null): Promise<void> {
+  const { error } = await supabase.rpc('set_nudge_settings', { p_enabled: enabled, p_daily_max: dailyMax });
+  if (error) throw new Error(error.message);
+}
+
+/** Envía al administrador una muestra de cada recordatorio (no se registra). */
+export async function sendNudgeTest(): Promise<{ sent: number; to: string }> {
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) throw new Error('No hay sesión activa.');
+  const res = await fetch('/api/send-nudges', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ test: true }),
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(json.error || 'No se pudo enviar la prueba.');
+  return json;
+}

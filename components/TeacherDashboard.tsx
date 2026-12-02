@@ -10,6 +10,7 @@ import type { Certificate } from '../certificateService';
 import { FREE_ROUTE } from '../platform';
 import { getCampaignRanking, CAMPAIGN_TOP } from '../rankingService';
 import CampaignStatsPanel from './CampaignStatsPanel';
+import NudgePanel from './NudgePanel';
 import type { RankingRow } from '../rankingService';
 
 interface TeacherDashboardProps {
@@ -534,6 +535,7 @@ const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ paths, onExit, isAd
         {isAdmin && <AdminPanel onUserCreated={loadStudents} />}
         {isAdmin && <BulkCreatePanel onUsersCreated={loadStudents} />}
         {isAdmin && <CampaignStatsPanel paths={paths} />}
+        {isAdmin && <NudgePanel />}
         {isAdmin && <RecentSignupsPanel />}
         {isAdmin && <CampaignRankingPanel />}
         {isAdmin && <BadgePreviewPanel paths={paths} viewerName={viewerName} />}

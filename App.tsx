@@ -814,6 +814,22 @@ const LearningPathSelector: React.FC<LearningPathSelectorProps> = ({
     ...certificates.filter(c => MILESTONES[c.pathId]).map(c => ({ id: c.pathId, title: MILESTONES[c.pathId].title })),
   ];
 
+  // Siguiente paso hacia un badge: reclamarlo si ya terminó, o el curso empezado al que le faltan menos módulos.
+  const nextStep = isTeacher ? null : (() => {
+    const items = Object.entries(paths)
+      .filter(([id]) => lockedPaths?.[id] === undefined && !certificates.some(c => c.pathId === id))
+      .map(([id, p]) => {
+        const total = (p as LearningPathType).modules.length;
+        const cp = userProgress[id];
+        const done = cp?.completedModules.length ?? 0;
+        return { id, title: cleanCourseTitle((p as LearningPathType).title), total, done, finished: !!cp?.completedAt && done >= total };
+      });
+    const claim = items.find(i => i.finished);
+    if (claim) return { ...claim, left: 0 };
+    const next = items.filter(i => i.done > 0).sort((a, b) => (a.total - a.done) - (b.total - b.done))[0];
+    return next ? { ...next, left: Math.max(next.total - next.done, 0) } : null;
+  })();
+
   const openOrIssue = async (id: string, title: string) => {
     setCredentialError('');
     const existing = certificates.find(c => c.pathId === id);
@@ -902,6 +918,27 @@ const LearningPathSelector: React.FC<LearningPathSelectorProps> = ({
 
         {banner && (
           <p className="mb-6 text-sm text-emerald-200 bg-emerald-500/10 border border-emerald-500/30 rounded-xl px-4 py-3">{banner}</p>
+        )}
+
+        {nextStep && (
+          <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-amber-400/40 bg-amber-500/10 px-5 py-4">
+            <div className="min-w-0">
+              <p className="text-xs font-bold uppercase tracking-widest text-amber-300">🏅 Tu próximo badge</p>
+              <p className="text-base font-semibold text-white [overflow-wrap:anywhere]">
+                {nextStep.finished
+                  ? `Terminaste «${nextStep.title}»: tu badge está listo.`
+                  : nextStep.left > 0
+                    ? `Te ${nextStep.left === 1 ? 'falta 1 módulo' : `faltan ${nextStep.left} módulos`} para tu badge de «${nextStep.title}».`
+                    : `Solo te falta cerrar «${nextStep.title}» para obtener tu badge.`}
+              </p>
+              <p className="text-sm text-slate-300">Vas en {Math.min(nextStep.done, nextStep.total)} de {nextStep.total} módulos.</p>
+            </div>
+            <button type="button" disabled={issuingId === nextStep.id}
+              onClick={() => (nextStep.finished ? openOrIssue(nextStep.id, nextStep.title) : onSelect(nextStep.id))}
+              className="shrink-0 rounded-xl bg-amber-400 px-4 py-2.5 text-sm font-bold text-slate-950 hover:bg-amber-300 disabled:opacity-60">
+              {nextStep.finished ? (issuingId === nextStep.id ? 'Emitiendo…' : 'Obtener mi badge') : 'Continuar →'}
+            </button>
+          </div>
         )}
 
         {isCampaignOpen() ? <BlackFridayCard userId={userId} hasBadge={certificates.length > 0} /> : showCampaign && <CampaignRankCard />}
