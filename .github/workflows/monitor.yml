@@ -109,6 +109,9 @@ jobs:
           check "Aula (aplicación)"           "$SITE/app/"                                          'id="root"'
           check "Materiales del curso"        "$SITE/materiales/marca/logo-cert-academico.png"     ""
           check "Verificación pública de badges" "$SITE/app/?verificar=MONITOR"                     'id="root"'
+          # Enlace corto que se comparte en redes (api/badge.ts): debe devolver la vista previa (og:image) antes de redirigir.
+          check "Enlace compartido de badge (/v/)" "$SITE/v/MONITOR"                                  'og:image'
+          check "Imagen de vista previa (OG)" "$SITE/materiales/og/_generico.jpg"                    ""
 
           # Supabase: la misma consulta pública que usa la verificación de badges (con un código inexistente).
           if [ -n "${SUPABASE_URL:-}" ] && [ -n "${SUPABASE_ANON_KEY:-}" ]; then
