@@ -1020,11 +1020,6 @@ const LearningPathSelector: React.FC<LearningPathSelectorProps> = ({
                     <img src={PARTNER_LOGOS[id].src} alt={PARTNER_LOGOS[id].alt} className="h-5 w-auto" />
                   </span>
                 )}
-                {id === QTC_ALLIANCE.courseId && (
-                  <span className="self-start mb-3 rounded-full border border-fuchsia-400/40 bg-fuchsia-500/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-fuchsia-200">
-                    En alianza con {QTC_ALLIANCE.short}
-                  </span>
-                )}
                 <h2 className={`text-xl font-bold mb-2 ${isDone ? 'pr-24' : ''} ${theme.title}`}>
                   {typedPath.title}
                 </h2>

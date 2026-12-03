@@ -193,7 +193,9 @@
     .tag-criminal { background: rgba(139,92,246,.1);   color: #a78bfa; border: 1px solid rgba(139,92,246,.2); }
     .tag-quantum  { background: rgba(217,70,239,.1);   color: #e879f9; border: 1px solid rgba(217,70,239,.2); }
     /* Alianza QTC-CO (ruta de Criptografía Poscuántica) */
-    .ally-chip { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 700; color: #f5d0fe; }
+    .ally-chip { display: inline-flex; align-items: center; gap: 5px; margin-left: 6px; font-size: 11px; font-weight: 700; color: #f5d0fe; vertical-align: middle; }
+    .ally-chip img { border-radius: 50%; }
+    .alliance .ally-logo { display: block; border-radius: 16px; margin-bottom: 16px; }
     .alliance { display: grid; grid-template-columns: 1.2fr 1fr; gap: 32px; align-items: start;
       background: linear-gradient(135deg, rgba(217,70,239,.08), rgba(99,102,241,.06)); border: 1px solid rgba(217,70,239,.25);
       border-radius: 20px; padding: 36px; }
@@ -420,7 +422,7 @@
 
         <a href="./app/?topic=quantum_computing" class="course-card">
           <div class="course-icon">⚛️</div>
-          <span class="course-tag tag-quantum">Cuántico · PQC</span><span class="ally-chip">En alianza con QTC-CO</span>
+          <span class="course-tag tag-quantum">Cuántico · PQC</span><span class="ally-chip"><img src="/materiales/marca/aliados/qtc-co-icono.png" alt="" width="18" height="18">En alianza con QTC-CO</span>
           <h3>Computación Cuántica y Criptografía</h3>
           <p>Qubits, algoritmo de Shor y criptografía post-cuántica: el próximo desafío de la seguridad.</p>
           <div class="course-meta">
@@ -476,6 +478,7 @@
       <p class="section-sub">RedCiber.org y Quantum Think Centre Colombia (QTC-CO) se unen para que cualquier persona aprenda gratis por qué la computación cuántica cambia la ciberseguridad.</p>
       <div class="alliance">
         <div>
+          <a href="https://quantumthinkcentre.org/" target="_blank" rel="noopener noreferrer"><img src="/materiales/marca/aliados/qtc-co-oscuro.png" alt="Quantum Think Centre Colombia (QTC-CO)" width="120" height="120" class="ally-logo"></a>
           <h3>RedCiber.org × Quantum Think Centre Colombia</h3>
           <p>El curso <strong>Computación Cuántica y Criptografía</strong> es el primer nivel de la ruta <strong>Especialista en Criptografía Poscuántica</strong> y se ofrece en alianza con <a href="https://quantumthinkcentre.org/" target="_blank" rel="noopener noreferrer">Quantum Think Centre Colombia</a>, centro de pensamiento dedicado a la computación cuántica, la criptografía poscuántica y la educación cuántica.</p>
           <p>La alianza también promueve los conceptos del libro <a href="https://www.amazon.ca/Del-Bit-Qubit-Inteligencia-Cu%C3%A1ntica-ebook/dp/B0G4QKDHKZ" target="_blank" rel="noopener noreferrer">«Del Bit al Qubit»</a>: del bit clásico al qubit, la amenaza cuántica a la criptografía actual y la inteligencia cuántica.</p>

@@ -46,6 +46,7 @@ export const isEventRegistrationOpen = (now = Date.now()) => now <= Date.parse(E
 
 /** Logos de aliados por curso (co-marca en la tarjeta, el encabezado y el certificado). */
 export const PARTNER_LOGOS: Record<string, { src: string; alt: string; label: string }> = {
+  quantum_computing: { src: '/materiales/marca/aliados/qtc-co-icono.png', alt: 'Quantum Think Centre Colombia (QTC-CO)', label: 'En alianza con QTC-CO' },
 };
 
 /**
@@ -58,6 +59,8 @@ export const QTC_ALLIANCE = {
   name: 'Quantum Think Centre Colombia',
   short: 'QTC-CO',
   url: 'https://quantumthinkcentre.org/',
+  /** Logo completo para fondos oscuros (el ícono para etiquetas está en PARTNER_LOGOS). */
+  logo: '/materiales/marca/aliados/qtc-co-oscuro.png',
   /** Curso que la alianza promociona (Básico de la ruta «Especialista en Criptografía Poscuántica»). */
   courseId: 'quantum_computing',
   trackId: 'especialista_poscuantica',

@@ -49,10 +49,17 @@ const PqcAllianceCard: React.FC<Props> = ({ userId, courseDone }) => {
 
   return (
     <section className="mb-6 rounded-2xl border border-fuchsia-500/30 bg-fuchsia-500/5 p-5 md:p-6" aria-labelledby="alianza-qtc">
-      <p className="text-xs font-bold uppercase tracking-widest text-fuchsia-300">Alianza académica</p>
-      <h2 id="alianza-qtc" className="mt-1 text-lg md:text-xl font-bold text-white">
-        RedCiber.org × {QTC_ALLIANCE.name} ({QTC_ALLIANCE.short})
-      </h2>
+      <div className="flex items-center gap-4">
+        <a href={QTC_ALLIANCE.url} target="_blank" rel="noopener noreferrer" className="shrink-0">
+          <img src={QTC_ALLIANCE.logo} alt={`${QTC_ALLIANCE.name} (${QTC_ALLIANCE.short})`} className="w-20 h-20 md:w-24 md:h-24 rounded-xl" />
+        </a>
+        <div className="min-w-0">
+          <p className="text-xs font-bold uppercase tracking-widest text-fuchsia-300">Alianza académica</p>
+          <h2 id="alianza-qtc" className="mt-1 text-lg md:text-xl font-bold text-white">
+            RedCiber.org × {QTC_ALLIANCE.name} ({QTC_ALLIANCE.short})
+          </h2>
+        </div>
+      </div>
       <p className="mt-2 text-sm text-slate-300 leading-relaxed">
         Este curso de Criptografía Poscuántica (PQC) es abierto a todo el mundo (con registro gratuito) y se ofrece en alianza con{' '}
         <a href={QTC_ALLIANCE.url} target="_blank" rel="noopener noreferrer" className="text-fuchsia-300 underline hover:text-fuchsia-200">{QTC_ALLIANCE.name}</a>,
