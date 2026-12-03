@@ -310,3 +310,15 @@ index.html
 ---
 
 *Generado el 2026-06-03 · CERT Académico by RedCiber.org*
+
+---
+
+## Dominio, DNS y monitoreo
+
+- **Dominio público:** `redciber.certacademico.app` (proyecto Vercel `cert-academico-by-redciber-org`). La zona `certacademico.app` está en Vercel DNS (Vercel → Domains → certacademico.app).
+- **Registro obligatorio:** `redciber` CNAME `cname.vercel-dns-016.com`. **No borrarlo ni depender del comodín `*`.** Si existe cualquier registro bajo `redciber` (los de Resend: `send.redciber`, `rsend.redciber`, `resend._domainkey.redciber`), el comodín deja de cubrir `redciber` y el sitio deja de resolver. Así ocurrió la caída del 2–3 dic 2026.
+- **Antes de cambiar el DNS:** después de añadir o borrar registros, comprobar `dig +short redciber.certacademico.app @ns1.vercel-dns.com` (debe devolver el CNAME) y abrir el sitio.
+- **Monitoreo:**
+  - Monitor externo (UptimeRobot, cada 5 min): alerta rápida si la portada no responde o no contiene «CERT Académico».
+  - `.github/workflows/monitor.yml` (GitHub Actions): diagnóstico detallado (DNS autoritativo y públicos, certificado HTTPS, páginas, materiales, Supabase) y abre/cierra un issue. GitHub no garantiza la puntualidad de los flujos programados, por eso no es la única alerta.
+  - Cron de Vercel `api/keep-alive` (diario): evita que Supabase pause el proyecto.

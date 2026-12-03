@@ -1,5 +1,8 @@
 # Monitor de disponibilidad de CERT Académico.
-# Cada 15 minutos revisa la página, el aula, los materiales, la verificación de badges y Supabase.
+# Cada 15 minutos revisa el DNS del dominio, el certificado HTTPS, la página, el aula, los materiales,
+# la verificación de badges y Supabase.
+# Ojo: GitHub no garantiza la puntualidad de los flujos programados (puede saltarse ejecuciones durante horas).
+# Este monitor sirve para el diagnóstico detallado; la alerta rápida la da un monitor externo (UptimeRobot).
 # Si algo falla: el flujo queda en rojo (GitHub envía correo) y se abre un aviso (issue) con el detalle;
 # cuando todo vuelve a funcionar, el aviso se cierra solo. Un aviso por caída, no uno cada 15 minutos.
 #
@@ -11,7 +14,8 @@ name: Monitor
 
 on:
   schedule:
-    - cron: '*/15 * * * *'
+    # Minutos desfasados de la hora en punto: GitHub descarta más ejecuciones a las :00.
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -35,7 +39,8 @@ jobs:
         run: |
           set -u
           # Dominio único de la plataforma.
-          SITE="https://redciber.certacademico.app"
+          DOMAIN="redciber.certacademico.app"
+          SITE="https://$DOMAIN"
           : > failures.txt
           {
             echo "## Monitor de CERT Académico"
@@ -44,21 +49,56 @@ jobs:
             echo "|---|---|---|"
           } >> "$GITHUB_STEP_SUMMARY"
 
+          pass() { echo "| $1 | ✅ | $2 |" >> "$GITHUB_STEP_SUMMARY"; }
+          fail() { echo "| $1 | ❌ | $2 |" >> "$GITHUB_STEP_SUMMARY"; echo "- **$1** — $2" >> failures.txt; }
+
+          # DNS: el subdominio necesita su propio registro en la zona de certacademico.app (Vercel → Domains → DNS).
+          # El comodín * no lo cubre si existen otros registros bajo «redciber» (p. ej. los de Resend).
+          command -v dig >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq dnsutils >/dev/null; }
+          dns_check() {
+            local name="$1" server="$2" ans
+            ans=$(dig +short +time=5 +tries=2 @"$server" "$DOMAIN" A 2>/dev/null | grep -v "^;" | head -1 || true)
+            echo "$name → ${ans:-sin respuesta}"
+            if [ -n "$ans" ]; then pass "$name" "$ans"
+            else fail "$name" "$DOMAIN no resuelve en $server (revisar el registro «redciber» en la zona DNS de certacademico.app)"; fi
+          }
+          dns_check "DNS autoritativo (Vercel)" ns1.vercel-dns.com
+          dns_check "DNS público (Cloudflare)" 1.1.1.1
+          dns_check "DNS público (Google)" 8.8.8.8
+
+          # Certificado HTTPS: Vercel lo renueva solo, pero la renovación falla si el DNS está mal.
+          exp=$(echo | timeout 20 openssl s_client -servername "$DOMAIN" -connect "$DOMAIN:443" 2>/dev/null | openssl x509 -noout -enddate 2>/dev/null | cut -d= -f2 || true)
+          if [ -n "$exp" ]; then
+            days=$(( ( $(date -d "$exp" +%s) - $(date +%s) ) / 86400 ))
+            if [ "$days" -ge 14 ]; then pass "Certificado HTTPS" "vence en $days días"
+            else fail "Certificado HTTPS" "vence en $days días ($exp): Vercel no lo está renovando"; fi
+          else
+            fail "Certificado HTTPS" "no se pudo leer el certificado de $DOMAIN"
+          fi
+
           # check <nombre> <url> <texto esperado o vacío>
           check() {
-            local name="$1" url="$2" expect="$3" code body ok=0
+            local name="$1" url="$2" expect="$3" code rc ok=0
             for attempt in 1 2 3; do
-              body=$(curl -sS -L --max-time 20 -o /tmp/body -w '%{http_code}' "$url" 2>/tmp/err) || body=000
-              code="$body"
-              if [ "$code" = "200" ] && { [ -z "$expect" ] || grep -q "$expect" /tmp/body; }; then ok=1; break; fi
+              rc=0
+              code=$(curl -sS -L --max-time 20 -o /tmp/body -w '%{http_code}' "$url" 2>/tmp/err) || rc=$?
+              if [ "$rc" = 0 ] && [ "$code" = "200" ] && { [ -z "$expect" ] || grep -q "$expect" /tmp/body; }; then ok=1; break; fi
               sleep 10
             done
-            echo "$name → HTTP $code ($url)"
+            echo "$name → HTTP $code, curl $rc ($url)"
             if [ "$ok" = 1 ]; then
               echo "| $name | ✅ | HTTP $code |" >> "$GITHUB_STEP_SUMMARY"
             else
               local why="HTTP $code"
-              [ "$code" = "200" ] && why="HTTP 200 pero sin el contenido esperado"
+              case "$rc" in
+                6) why="el dominio no resuelve (DNS)" ;;
+                7) why="no hay conexión con el servidor" ;;
+                28) why="sin respuesta en 20 s (timeout)" ;;
+                35|51|60) why="error de certificado HTTPS (curl $rc)" ;;
+                0) ;;
+                *) why="error de red (curl $rc)" ;;
+              esac
+              [ "$rc" = 0 ] && [ "$code" = "200" ] && why="HTTP 200 pero sin el contenido esperado"
               grep -qi "DEPLOYMENT_NOT_FOUND" /tmp/body 2>/dev/null && why="$why (Vercel: DEPLOYMENT_NOT_FOUND, el dominio no está asignado al proyecto)"
               echo "| $name | ❌ | $why |" >> "$GITHUB_STEP_SUMMARY"
               echo "- **$name** — $url — $why" >> failures.txt
