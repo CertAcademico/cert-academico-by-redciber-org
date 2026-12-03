@@ -192,6 +192,20 @@
     .tag-crime    { background: rgba(239,68,68,.1);    color: #f87171; border: 1px solid rgba(239,68,68,.2); }
     .tag-criminal { background: rgba(139,92,246,.1);   color: #a78bfa; border: 1px solid rgba(139,92,246,.2); }
     .tag-quantum  { background: rgba(217,70,239,.1);   color: #e879f9; border: 1px solid rgba(217,70,239,.2); }
+    /* Alianza QTC-CO (ruta de Criptografía Poscuántica) */
+    .ally-chip { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 700; color: #f5d0fe; }
+    .alliance { display: grid; grid-template-columns: 1.2fr 1fr; gap: 32px; align-items: start;
+      background: linear-gradient(135deg, rgba(217,70,239,.08), rgba(99,102,241,.06)); border: 1px solid rgba(217,70,239,.25);
+      border-radius: 20px; padding: 36px; }
+    .alliance h3 { font-size: 18px; margin-bottom: 12px; }
+    .alliance p { color: var(--slate300); font-size: 15px; margin-bottom: 14px; }
+    .alliance a { color: #f0abfc; }
+    .alliance ol { color: var(--slate300); font-size: 15px; padding-left: 20px; display: grid; gap: 8px; }
+    .alliance .req { background: rgba(15,23,42,.6); border: 1px solid var(--slate700); border-radius: 14px; padding: 22px; }
+    .alliance .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    .alliance .btn { padding: 10px 18px; font-size: 14px; }
+    .btn-linkedin { background: #0a66c2; color: #fff; }
+    @media (max-width: 760px) { .alliance { grid-template-columns: 1fr; padding: 24px; } }
     .tag-forensic { background: rgba(34,197,94,.1);    color: #4ade80; border: 1px solid rgba(34,197,94,.2); }
     .tag-ai       { background: rgba(245,158,11,.1);   color: #fbbf24; border: 1px solid rgba(245,158,11,.2); }
     .tag-cert     { background: rgba(20,184,166,.1);   color: #2dd4bf; border: 1px solid rgba(20,184,166,.2); }
@@ -293,6 +307,7 @@
       </div>
       <ul class="nav-links">
         <li><a href="#cursos">Cursos</a></li>
+        <li><a href="#alianza-pqc">PQC · QTC-CO</a></li>
         <li><a href="#caracteristicas">Características</a></li>
         <li><a href="#como-funciona">¿Cómo funciona?</a></li>
       </ul>
@@ -405,7 +420,7 @@
 
         <a href="./app/?topic=quantum_computing" class="course-card">
           <div class="course-icon">⚛️</div>
-          <span class="course-tag tag-quantum">Cuántico</span>
+          <span class="course-tag tag-quantum">Cuántico · PQC</span><span class="ally-chip">En alianza con QTC-CO</span>
           <h3>Computación Cuántica y Criptografía</h3>
           <p>Qubits, algoritmo de Shor y criptografía post-cuántica: el próximo desafío de la seguridad.</p>
           <div class="course-meta">
@@ -447,6 +462,39 @@
           </div>
         </a>
 
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ── ALIANZA QTC-CO: CRIPTOGRAFÍA POSCUÁNTICA ── -->
+  <section id="alianza-pqc">
+    <div class="container">
+      <p class="section-tag">Alianza académica</p>
+      <h2 class="section-title">Criptografía Poscuántica (PQC), abierta a todo el mundo</h2>
+      <p class="section-sub">RedCiber.org y Quantum Think Centre Colombia (QTC-CO) se unen para que cualquier persona aprenda gratis por qué la computación cuántica cambia la ciberseguridad.</p>
+      <div class="alliance">
+        <div>
+          <h3>RedCiber.org × Quantum Think Centre Colombia</h3>
+          <p>El curso <strong>Computación Cuántica y Criptografía</strong> es el primer nivel de la ruta <strong>Especialista en Criptografía Poscuántica</strong> y se ofrece en alianza con <a href="https://quantumthinkcentre.org/" target="_blank" rel="noopener noreferrer">Quantum Think Centre Colombia</a>, centro de pensamiento dedicado a la computación cuántica, la criptografía poscuántica y la educación cuántica.</p>
+          <p>La alianza también promueve los conceptos del libro <a href="https://www.amazon.ca/Del-Bit-Qubit-Inteligencia-Cu%C3%A1ntica-ebook/dp/B0G4QKDHKZ" target="_blank" rel="noopener noreferrer">«Del Bit al Qubit»</a>: del bit clásico al qubit, la amenaza cuántica a la criptografía actual y la inteligencia cuántica.</p>
+          <div class="btns">
+            <a href="./app/?topic=quantum_computing" class="btn btn-primary">Empezar el curso PQC gratis →</a>
+          </div>
+        </div>
+        <div class="req">
+          <h3>Para abrir el nivel Intermedio (próximamente)</h3>
+          <ol>
+            <li>Termina el curso Básico y obtén tu badge verificable.</li>
+            <li>Sigue en LinkedIn a <a href="https://www.linkedin.com/company/quantum-think-centre-colombia-qtc-co" target="_blank" rel="noopener noreferrer">Quantum Think Centre Colombia (QTC-CO)</a> y a <a href="https://www.linkedin.com/company/redciber" target="_blank" rel="noopener noreferrer">RedCiber</a>.</li>
+            <li>Publica tu badge.</li>
+          </ol>
+          <div class="btns">
+            <a href="https://www.linkedin.com/company/quantum-think-centre-colombia-qtc-co" target="_blank" rel="noopener noreferrer" class="btn btn-linkedin">Seguir a QTC-CO</a>
+            <a href="https://www.linkedin.com/company/redciber" target="_blank" rel="noopener noreferrer" class="btn btn-linkedin">Seguir a RedCiber</a>
+          </div>
+        </div>
       </div>
     </div>
   </section>

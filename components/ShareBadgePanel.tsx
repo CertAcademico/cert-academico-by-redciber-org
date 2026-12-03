@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { getMyShares, reportShare } from '../publicationService';
 import type { ShareNetwork } from '../publicationService';
-import { SOCIAL, PIONEER_HASHTAG, isCampaignOpen } from '../platform';
+import { SOCIAL, PIONEER_HASHTAG, isCampaignOpen, QTC_ALLIANCE } from '../platform';
 import { CHALLENGE_POINTS } from '../scoreboardService';
 
 // Compartir el badge en LinkedIn, X y Facebook mencionando a RedCiber, y reportar el enlace para sumar puntos.
@@ -12,8 +12,12 @@ const NETWORKS: { id: ShareNetwork; name: string; color: string; placeholder: st
   { id: 'facebook', name: 'Facebook', color: 'bg-[#1877f2] hover:bg-[#0b5fcc]', placeholder: 'https://www.facebook.com/…' },
 ];
 
-export const shareText = (network: ShareNetwork, title: string, link: string) => {
+export const shareText = (network: ShareNetwork, title: string, link: string, pathId?: string) => {
   const base = `🎓 Terminé «${title}» en CERT Académico`;
+  // Curso PQC: menciona la alianza con QTC-CO y el libro (en LinkedIn, donde se cumple el requisito del Intermedio).
+  if (network === 'linkedin' && pathId === QTC_ALLIANCE.courseId) {
+    return `${base} by ${SOCIAL.linkedin.handle} en alianza con @${QTC_ALLIANCE.name} (${QTC_ALLIANCE.short}) y gané un badge verificable en Criptografía Poscuántica. Recomiendo el libro «${QTC_ALLIANCE.book.title}». Verifícalo aquí: ${link} ${PIONEER_HASHTAG} #PQC #Ciberseguridad`;
+  }
   if (network === 'x') return `${base} de ${SOCIAL.x.handle} y gané un badge verificable. ¡Súmate gratis hasta el 31 de enero! ${PIONEER_HASHTAG} #Ciberseguridad`;
   if (network === 'facebook') return `${base} de la ${SOCIAL.facebook.handle} y gané un badge verificable. Verifícalo aquí: ${link} ${PIONEER_HASHTAG} #Ciberseguridad`;
   return `${base} by ${SOCIAL.linkedin.handle} y gané un badge verificable. Lo que más me sirvió: … Verifícalo aquí: ${link} ${PIONEER_HASHTAG} #Ciberseguridad`;
@@ -36,7 +40,7 @@ const ShareBadgePanel: React.FC<{ pathId: string; title: string; link: string }>
   useEffect(() => { getMyShares(pathId).then(setDone); }, [pathId]);
 
   const net = NETWORKS.find(n => n.id === active)!;
-  const text = shareText(active, title, link);
+  const text = shareText(active, title, link, pathId);
   const challenge = isCampaignOpen();
 
   const copy = async () => {
@@ -63,6 +67,7 @@ const ShareBadgePanel: React.FC<{ pathId: string; title: string; link: string }>
       <p className="text-sm text-slate-300 mt-1">
         Cuéntalo en tus redes y menciona a <strong className="text-white">{SOCIAL.linkedin.handle}</strong> en LinkedIn, <strong className="text-white">{SOCIAL.x.handle}</strong> en X
         o a la <strong className="text-white">{SOCIAL.facebook.handle}</strong> en Facebook.
+        {pathId === QTC_ALLIANCE.courseId && <> En LinkedIn menciona también a <a href={QTC_ALLIANCE.follows[0].url} target="_blank" rel="noopener noreferrer" className="font-bold text-fuchsia-200 underline">{QTC_ALLIANCE.name}</a>: publicar este badge es requisito del nivel Intermedio de PQC.</>}
         {challenge && <> Cada red suma <strong className="text-amber-300">{CHALLENGE_POINTS.publication} puntos</strong> en el Reto del Muro.</>}
       </p>
 

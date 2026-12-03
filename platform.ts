@@ -48,6 +48,30 @@ export const isEventRegistrationOpen = (now = Date.now()) => now <= Date.parse(E
 export const PARTNER_LOGOS: Record<string, { src: string; alt: string; label: string }> = {
 };
 
+/**
+ * Alianza con Quantum Think Centre Colombia (QTC-CO) para la ruta de Criptografía Poscuántica (PQC).
+ * Promueve también los conceptos del libro «Del Bit al Qubit». Se muestra en la portada, en el curso
+ * quantum_computing y en el mapa de expertise. Para abrir el nivel Intermedio de la ruta hay que seguir
+ * ambas páginas de LinkedIn (declaración del usuario, ver followService.ts) y publicar el badge del Básico.
+ */
+export const QTC_ALLIANCE = {
+  name: 'Quantum Think Centre Colombia',
+  short: 'QTC-CO',
+  url: 'https://quantumthinkcentre.org/',
+  /** Curso que la alianza promociona (Básico de la ruta «Especialista en Criptografía Poscuántica»). */
+  courseId: 'quantum_computing',
+  trackId: 'especialista_poscuantica',
+  book: {
+    title: 'Del Bit al Qubit',
+    url: 'https://www.amazon.ca/Del-Bit-Qubit-Inteligencia-Cu%C3%A1ntica-ebook/dp/B0G4QKDHKZ',
+  },
+  /** Páginas que hay que seguir para abrir el nivel Intermedio PQC. */
+  follows: [
+    { id: 'qtc', name: 'Quantum Think Centre Colombia (QTC-CO)', url: 'https://www.linkedin.com/company/quantum-think-centre-colombia-qtc-co' },
+    { id: 'redciber', name: 'RedCiber', url: 'https://www.linkedin.com/company/redciber' },
+  ],
+} as const;
+
 /** Versión de la política que acepta quien se registra (se guarda con su consentimiento). */
 export const POLICY_VERSION = '2026-10-24';
 

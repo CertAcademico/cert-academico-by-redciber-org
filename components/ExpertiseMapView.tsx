@@ -1,7 +1,8 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import type { LearningPaths, UserProgressMap } from '../types';
-import { EXPERTISE_TRACKS, LEVEL_NAMES } from '../expertise';
+import { EXPERTISE_TRACKS, LEVEL_NAMES, TRACK_REQUIREMENTS } from '../expertise';
+import { QTC_ALLIANCE } from '../platform';
 import { BadgeSvg, cleanCourseTitle } from './Credential';
 
 type NodeState = 'done' | 'available' | 'publish' | 'locked' | 'soon';
@@ -18,6 +19,8 @@ interface ExpertiseMapViewProps {
   levelLockReason?: string;
   /** Badges que el usuario ya publicó (LinkedIn o Muro de logros): abren el nivel siguiente. */
   published?: Set<string>;
+  /** Rutas cuyas páginas de LinkedIn el usuario declaró seguir (TRACK_REQUIREMENTS[].follows). */
+  followedTracks?: Set<string>;
   /** Abre la ventana para publicar el badge de un nivel terminado. */
   onPublish?: (pathId: string, nextPathId: string) => void;
   onSelect: (pathId: string) => void;
@@ -33,7 +36,7 @@ const LEVEL_STYLE = [
   { ring: 'ring-amber-400', dot: 'bg-amber-400', text: 'text-amber-300' }, // oro
 ];
 
-const ExpertiseMapView: React.FC<ExpertiseMapViewProps> = ({ allPaths, visibleBase, baseLocks, progress, isAdmin, levelLockReason, published, onPublish, onSelect, onClose }) => {
+const ExpertiseMapView: React.FC<ExpertiseMapViewProps> = ({ allPaths, visibleBase, baseLocks, progress, isAdmin, levelLockReason, published, followedTracks, onPublish, onSelect, onClose }) => {
   const isComplete = (pathId: string) => {
     const cp = progress[pathId];
     const path = allPaths[pathId];
@@ -45,15 +48,17 @@ const ExpertiseMapView: React.FC<ExpertiseMapViewProps> = ({ allPaths, visibleBa
   let levelsPublished = 0;
 
   const rows = tracks.map(track => {
+    const req = TRACK_REQUIREMENTS[track.id] ?? {};
     const states: NodeState[] = track.levels.map((pathId, i) => {
       if (!pathId || !allPaths[pathId]) return 'soon';
       levelsPublished++;
       if (isComplete(pathId)) { levelsDone++; return 'done'; }
       if (i === 0) return baseLocks[pathId] ? 'locked' : 'available';
-      if (levelLockReason && !isAdmin) return 'locked';
+      if (levelLockReason && !isAdmin && !req.openToFree) return 'locked';
       const prev = track.levels[i - 1];
       if (isAdmin) return 'available';
       if (!prev || !isComplete(prev)) return 'locked';
+      if (req.follows?.length && !followedTracks?.has(track.id) && !progress[pathId]) return 'locked';
       // Nivel anterior terminado: se abre al publicar su badge (o si ya lo había empezado antes de la regla).
       if (!published || published.has(prev) || progress[pathId]) return 'available';
       return 'publish';
@@ -91,6 +96,16 @@ const ExpertiseMapView: React.FC<ExpertiseMapViewProps> = ({ allPaths, visibleBa
                   <div>
                     <h2 className="text-lg md:text-xl font-bold">{mastered ? '🏆 ' : ''}{track.title}</h2>
                     <p className="text-xs text-slate-400">{doneCount === 0 ? 'Aún no has comenzado esta ruta' : mastered ? '¡Ruta dominada! Título obtenido.' : `${doneCount} de 3 niveles completados`}</p>
+                    {track.id === QTC_ALLIANCE.trackId && (
+                      <p className="mt-1 text-xs text-fuchsia-200">
+                        En alianza con <a href={QTC_ALLIANCE.url} target="_blank" rel="noopener noreferrer" className="underline hover:text-white">{QTC_ALLIANCE.name}</a>.
+                        Para el Intermedio: sigue en LinkedIn a{' '}
+                        {QTC_ALLIANCE.follows.map((f, k) => (
+                          <React.Fragment key={f.id}>{k > 0 && ' y a '}<a href={f.url} target="_blank" rel="noopener noreferrer" className="underline hover:text-white">{f.id === 'qtc' ? QTC_ALLIANCE.short : 'RedCiber'}</a></React.Fragment>
+                        ))}{' '}
+                        y publica tu badge del Básico.{followedTracks?.has(track.id) ? ' ✓ Ya declaraste que sigues ambas páginas.' : ' Confírmalo desde el curso Básico.'}
+                      </p>
+                    )}
                   </div>
                   <div className="flex gap-1">
                     {states.map((s, i) => (
@@ -143,7 +158,13 @@ const ExpertiseMapView: React.FC<ExpertiseMapViewProps> = ({ allPaths, visibleBa
                             {state === 'done' && '✓ Completado · badge obtenido'}
                             {state === 'available' && (path ? `${path.modules.length} módulos · ${i === 0 ? 'Disponible' : 'Desbloqueado'}` : '')}
                             {state === 'publish' && <span className="text-amber-200 font-semibold">📣 Publica tu badge del nivel {LEVEL_NAMES[i - 1]} para abrirlo →</span>}
-                            {state === 'locked' && (i === 0 ? baseLocks[pathId!]?.replace(/^🔒\s*/, '') : levelLockReason ?? `Aprueba el nivel ${LEVEL_NAMES[i - 1]} para desbloquear`)}
+                            {state === 'locked' && (i === 0
+                              ? baseLocks[pathId!]?.replace(/^🔒\s*/, '')
+                              : (levelLockReason && !TRACK_REQUIREMENTS[track.id]?.openToFree)
+                                ? levelLockReason
+                                : prevId && isComplete(prevId) && TRACK_REQUIREMENTS[track.id]?.follows?.length
+                                  ? 'Confirma en el curso Básico que sigues las páginas de LinkedIn'
+                                  : `Aprueba el nivel ${LEVEL_NAMES[i - 1]} para desbloquear`)}
                             {state === 'soon' && 'En preparación'}
                           </p>
                         </div>

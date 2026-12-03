@@ -25,6 +25,16 @@ export const EXPERTISE_TRACKS: ExpertiseTrack[] = [
   { id: 'analista_cti', title: 'Analista de Inteligencia de Amenazas (CTI)', levels: ['cti_basico', 'cti_intermedio', 'cti_avanzado'] },
 ];
 
+/**
+ * Requisitos adicionales por ruta para abrir sus niveles Intermedio y Avanzado.
+ *  · follows: hay que declarar que se siguen estas páginas (ids de QTC_ALLIANCE.follows).
+ *  · openToFree: el registro gratuito también puede abrir los niveles de esta ruta.
+ * Al publicar el Intermedio PQC, reflejar openToFree en can_access_course() (Supabase).
+ */
+export const TRACK_REQUIREMENTS: Record<string, { follows?: string[]; openToFree?: boolean }> = {
+  especialista_poscuantica: { follows: ['qtc', 'redciber'], openToFree: true },
+};
+
 /** Cursos de nivel Intermedio o Avanzado: no aparecen en el grid, solo en el mapa. */
 export const LEVEL_PATHS: Record<string, { track: ExpertiseTrack; level: 1 | 2; prerequisite: string }> = {};
 for (const track of EXPERTISE_TRACKS) {

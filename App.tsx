@@ -54,8 +54,10 @@ import { getMyPublications } from './publicationService';
 import type { MyPublication } from './publicationService';
 import SlideDeckView from './components/SlideDeckView';
 import ChangePasswordModal from './components/ChangePasswordModal';
-import { FREE_ROUTE, PARTNER_LOGOS, isCampaignOpen, CAMPAIGN_OPEN_COURSES } from './platform';
-import { EXPERTISE_TRACKS, LEVEL_PATHS } from './expertise';
+import { FREE_ROUTE, PARTNER_LOGOS, isCampaignOpen, CAMPAIGN_OPEN_COURSES, QTC_ALLIANCE } from './platform';
+import PqcAllianceCard from './components/PqcAllianceCard';
+import { EXPERTISE_TRACKS, LEVEL_PATHS, TRACK_REQUIREMENTS } from './expertise';
+import { getFollowDeclaration } from './followService';
 import ExpertiseMapView from './components/ExpertiseMapView';
 import CampaignRankCard from './components/CampaignRankCard';
 import ScoreboardCard from './components/ScoreboardCard';
@@ -408,6 +410,10 @@ const LearningPathView: React.FC<LearningPathViewProps> = ({ path, pathId, onExi
           totalCount={path.modules.length}
           themeColor={pathId}
         />
+
+        {pathId === QTC_ALLIANCE.courseId && (
+          <PqcAllianceCard userId={userId} courseDone={completedModules.length >= path.modules.length} />
+        )}
 
         <div className="flex-grow flex gap-6 flex-col lg:flex-row">
           {/* Sidebar */}
@@ -1014,6 +1020,11 @@ const LearningPathSelector: React.FC<LearningPathSelectorProps> = ({
                     <img src={PARTNER_LOGOS[id].src} alt={PARTNER_LOGOS[id].alt} className="h-5 w-auto" />
                   </span>
                 )}
+                {id === QTC_ALLIANCE.courseId && (
+                  <span className="self-start mb-3 rounded-full border border-fuchsia-400/40 bg-fuchsia-500/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-fuchsia-200">
+                    En alianza con {QTC_ALLIANCE.short}
+                  </span>
+                )}
                 <h2 className={`text-xl font-bold mb-2 ${isDone ? 'pr-24' : ''} ${theme.title}`}>
                   {typedPath.title}
                 </h2>
@@ -1170,12 +1181,17 @@ const App: React.FC = () => {
   // Badges publicados (LinkedIn o Muro de logros): publicar el de un nivel abre el siguiente.
   const [publications, setPublications] = useState<Record<string, MyPublication>>({});
   const [publishTarget, setPublishTarget] = useState<{ pathId: string; nextId: string } | null>(null);
+  // Rutas cuyas páginas de LinkedIn el usuario declaró seguir (requisito de TRACK_REQUIREMENTS[].follows).
+  const [followedTracks, setFollowedTracks] = useState<Set<string>>(new Set());
   const isFreeStudent = currentUser?.role === 'free_student';
   useEffect(() => {
     if (!currentUser || selectedPathId) return;
     let cancelled = false;
     getUserProgress(currentUser.id).then(p => { if (!cancelled) setRouteProgress(p); });
     getMyPublications(currentUser.id).then(p => { if (!cancelled) setPublications(p); });
+    const followTracks = Object.keys(TRACK_REQUIREMENTS).filter(t => TRACK_REQUIREMENTS[t].follows?.length);
+    Promise.all(followTracks.map(t => getFollowDeclaration(currentUser.id, t).then(ok => (ok ? t : null)).catch(() => null)))
+      .then(ids => { if (!cancelled) setFollowedTracks(new Set(ids.filter((t): t is string => !!t))); });
     return () => { cancelled = true; };
   }, [currentUser, selectedPathId]);
 
@@ -1281,10 +1297,16 @@ const App: React.FC = () => {
   // Cada nivel se abre al terminar el anterior. El registro gratuito solo incluye los Básicos.
   // Además, el badge del nivel anterior debe estar publicado (salvo quien ya había empezado este nivel).
   const publishedSet = new Set((Object.values(publications) as MyPublication[]).filter(p => !p.revoked).map(p => p.pathId));
-  const isLevelUnlocked = (id: string) => isAdmin || (
-    !isFreeStudent && isPathComplete(LEVEL_PATHS[id].prerequisite) &&
-    (publishedSet.has(LEVEL_PATHS[id].prerequisite) || !!routeProgress[id])
-  );
+  // Algunas rutas piden además seguir páginas de LinkedIn y pueden abrirse al registro gratuito (TRACK_REQUIREMENTS).
+  const isLevelUnlocked = (id: string) => {
+    if (isAdmin) return true;
+    const { track, prerequisite } = LEVEL_PATHS[id];
+    const req = TRACK_REQUIREMENTS[track.id] ?? {};
+    const started = !!routeProgress[id];
+    return (!isFreeStudent || !!req.openToFree) && isPathComplete(prerequisite) &&
+      (publishedSet.has(prerequisite) || started) &&
+      (!req.follows?.length || followedTracks.has(track.id) || started);
+  };
   // El mapa se ofrece solo si el usuario tiene al menos una ruta con niveles ya publicados.
   const hasMap = EXPERTISE_TRACKS.some(t => t.levels[0] in visiblePaths && t.levels.slice(1).some(l => l && l in levelPaths));
 
@@ -1337,6 +1359,7 @@ const App: React.FC = () => {
         isAdmin={isAdmin}
         levelLockReason={isFreeStudent ? 'No incluido en el registro gratuito' : undefined}
         published={publishedSet}
+        followedTracks={followedTracks}
         onPublish={(pathId, nextId) => setPublishTarget({ pathId, nextId })}
         onSelect={setSelectedPathId}
         onClose={() => setShowMap(false)}
