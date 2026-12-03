@@ -57,7 +57,12 @@ const wrap = (text: string, max: number): string[] => {
   return lines;
 };
 
-export const verifyUrl = (code: string) => appUrl(`?verificar=${encodeURIComponent(code)}`);
+// Enlace corto con vista previa para redes (api/badge.ts); redirige a appUrl('?verificar=…').
+// En desarrollo local (sin las funciones de Vercel) se usa el enlace directo.
+export const verifyUrl = (code: string) =>
+  window.location.hostname === 'localhost'
+    ? appUrl(`?verificar=${encodeURIComponent(code)}`)
+    : `${window.location.origin}/v/${encodeURIComponent(code)}`;
 
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Bogota' });

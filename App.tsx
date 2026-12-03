@@ -59,6 +59,7 @@ import { EXPERTISE_TRACKS, LEVEL_PATHS } from './expertise';
 import ExpertiseMapView from './components/ExpertiseMapView';
 import CampaignRankCard from './components/CampaignRankCard';
 import ScoreboardCard from './components/ScoreboardCard';
+import { currentCampaignMessage, campaignDaysLeft } from './campaignMessages';
 import ModuleFeedback from './components/ModuleFeedback';
 import BlackFridayCard from './components/BlackFridayCard';
 import { getMyCertificates, issueCertificate, ROUTE_CERTIFICATE_ID, ROUTE_CERTIFICATE_TITLE } from './certificateService';
@@ -919,6 +920,21 @@ const LearningPathSelector: React.FC<LearningPathSelectorProps> = ({
         {banner && (
           <p className="mb-6 text-sm text-emerald-200 bg-emerald-500/10 border border-emerald-500/30 rounded-xl px-4 py-3">{banner}</p>
         )}
+
+        {(() => {
+          const msg = currentCampaignMessage();
+          if (!msg) return null;
+          const left = campaignDaysLeft();
+          return (
+            <div className="mb-4 flex items-start gap-3 rounded-2xl border border-sky-500/30 bg-sky-500/10 px-5 py-3" role="status">
+              <span className="text-xl leading-none mt-0.5" aria-hidden="true">💬</span>
+              <p className="text-sm text-slate-200 min-w-0">
+                <span className="font-bold text-white">{msg.title}.</span> {msg.text}
+                <span className="block text-xs text-sky-300 mt-0.5">{left === 1 ? 'Queda 1 día' : `Quedan ${left} días`} de campaña.</span>
+              </p>
+            </div>
+          );
+        })()}
 
         {nextStep && (
           <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-amber-400/40 bg-amber-500/10 px-5 py-4">

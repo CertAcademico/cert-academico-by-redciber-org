@@ -1,4 +1,5 @@
 import { COURSE_TITLES } from './_courses.js';
+import { currentCampaignMessage } from '../campaignMessages.js';
 
 // Textos de los recordatorios. Cada correo: saludo, 1–2 frases, un botón y el enlace de baja.
 export type Segment = 'reclamar' | 'casi' | 'publicar' | 'enfriado' | 'sin_empezar';
@@ -92,6 +93,7 @@ export function renderEmail(t: NudgeTarget, unsubscribeUrl: string) {
   const c = nudgeContent(t);
   const hi = firstName(t.name) ? `Hola, ${firstName(t.name)}:` : 'Hola:';
   const footer = 'Recibes este correo porque estás registrado en CERT Académico by RedCiber.org.';
+  const week = currentCampaignMessage();
   const html = `<!doctype html><html lang="es"><body style="margin:0;padding:0;background:#f1f5f9">
 <div style="max-width:560px;margin:0 auto;padding:24px 16px;font-family:Arial,Helvetica,sans-serif;color:#0f172a">
   <div style="background:#ffffff;border-radius:12px;padding:28px 24px">
@@ -99,11 +101,12 @@ export function renderEmail(t: NudgeTarget, unsubscribeUrl: string) {
     <p style="margin:0 0 12px;font-size:16px">${esc(hi)}</p>
     ${c.lines.map(l => `<p style="margin:0 0 12px;font-size:16px;line-height:1.5">${esc(l)}</p>`).join('\n    ')}
     <p style="margin:24px 0 8px"><a href="${esc(c.url)}" style="display:inline-block;background:#0369a1;color:#ffffff;text-decoration:none;font-weight:bold;font-size:16px;padding:12px 22px;border-radius:8px">${esc(c.cta)}</a></p>
+    ${week ? `<p style="margin:20px 0 0;padding:12px 14px;background:#f0f9ff;border-radius:8px;font-size:14px;line-height:1.5;color:#0c4a6e"><strong>${esc(week.title)}.</strong> ${esc(week.text)}</p>` : ''}
   </div>
   <p style="margin:16px 8px 0;font-size:12px;line-height:1.5;color:#64748b">${esc(footer)}
     <a href="${esc(unsubscribeUrl)}" style="color:#64748b">Dejar de recibir recordatorios</a>.</p>
 </div></body></html>`;
-  const text = [hi, '', ...c.lines, '', `${c.cta}: ${c.url}`, '', '—', footer, `Dejar de recibir recordatorios: ${unsubscribeUrl}`].join('\n');
+  const text = [hi, '', ...c.lines, '', `${c.cta}: ${c.url}`, ...(week ? ['', `${week.title}. ${week.text}`] : []), '', '—', footer, `Dejar de recibir recordatorios: ${unsubscribeUrl}`].join('\n');
   return { subject: c.subject, html, text };
 }
 

@@ -31,5 +31,11 @@
       "path": "/api/send-nudges",
       "schedule": "0 14 * * *"
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/v/:code",
+      "destination": "/api/badge?c=:code"
+    }
   ]
 }
